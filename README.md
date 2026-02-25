@@ -31,8 +31,12 @@ Planned libraries/tools:
 - React Router
 - Express (API server)
 - PostgreSQL + Prisma (or Sequelize)
+- Socket.IO for real-time co-learning lesson sessions
 - Libre Translate (for translation)
 - ESLint + Prettier
+
+Real-time note:
+- For two learners to interact in the same lesson, we will use WebSockets (Socket.IO) to sync shared lesson state live, while persisting lesson data/progress in the API database.
 
 ## Setup
 TODO: how to get the project dev environment up and running, npm install etc
