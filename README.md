@@ -1,6 +1,6 @@
 # Puente
 
-![Team Photo](Insert a Team Photo URL here)
+![Team Photo](assets/team_image.jpeg)
 [*how?*](https://help.github.com/articles/about-readmes/#relative-links-and-image-paths-in-readme-files)
 
 TODO: short project description, some sample screenshots or mockups
@@ -71,3 +71,4 @@ Planned deployment:
 ## Acknowledgments
 - Magic Patterns was used for UX/UI Mockups
 - Figma make was used for Figma mockups
+    - Link to mockups for project on Figma: [https://www.figma.com/design/11KKqoAOL9TjGhedlZg8Yb/Puente-Assignment--3?node-id=0-1&t=63ZWWGlSCp4hFxCW-1](https://www.figma.com/design/11KKqoAOL9TjGhedlZg8Yb/Puente-Assignment--3?node-id=0-1&t=63ZWWGlSCp4hFxCW-1)
