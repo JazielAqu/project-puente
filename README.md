@@ -13,6 +13,7 @@ Code organization (planned):
 - Frontend (`project-client`): React UI with multiple views and routing.
 - Backend (`project-api`): REST API server and database access layer.
 - Shared workflow: feature branches + pull requests for all changes.
+- API: REST between client and server
 
 Frontend components/views (planned):
 - App (home)
@@ -50,6 +51,7 @@ TODO: how to get the project dev environment up and running, npm install etc
 Initial setup (frontend repo):
 1. `npm install`
 2. `npm run dev`
+3. Start backend: `npm run dev` (in API repo)
 
 Planned full setup (once client/api scaffolding is committed):
 1. Clone `project-client` and `project-api`.
