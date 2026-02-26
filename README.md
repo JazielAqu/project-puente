@@ -16,15 +16,22 @@ Code organization (planned):
 
 Frontend components/views (planned):
 - App (home)
-- CurrentStreakCard
-- CompletedLessonsCard
-- TotalTimeSpentCard
-- ProfileCard
-- FlashcardCard
+- Pre-lobby view 
+    - Input code / name
+    - In lobby before game starts
+    - host view with start button
 
-- ProfilePage
-- Flashcard Page
-- WordCard
+- Roleplay Component
+    - Role-selection
+    - LineComponent
+    - Nav buttons
+
+- Loteria Component
+    - Board Component
+    - Deck Component
+    - Click interactions
+    - Call Loteria button (and validation)
+    - Win/lose screen
 
 Planned libraries/tools:
 - React + Vite
