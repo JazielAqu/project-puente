@@ -1,20 +1,30 @@
 import { useEffect, useState } from 'react';
+import { fetchHello } from './config/api';
+import HomePage from './features/home/HomePage';
+import LoteriaPage from './features/loteria/LoteriaPage';
+import CoLearningPage from './features/co-learning/CoLearningPage';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+function getPath() {
+  return window.location.pathname || '/';
+}
+
+function navigate(path, setPath) {
+  if (window.location.pathname !== path) {
+    window.history.pushState({}, '', path);
+  }
+  setPath(path);
+}
 
 function App() {
+  const [path, setPath] = useState(getPath);
   const [apiStatus, setApiStatus] = useState('idle');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    const fetchHello = async () => {
+    const loadHello = async () => {
       setApiStatus('loading');
       try {
-        const response = await fetch(`${API_URL}/api/hello`);
-        if (!response.ok) {
-          throw new Error(`Request failed with status ${response.status}`);
-        }
-        const data = await response.json();
+        const data = await fetchHello();
         setMessage(data.message || 'Connected to API.');
         setApiStatus('success');
       } catch (error) {
@@ -23,27 +33,34 @@ function App() {
       }
     };
 
-    fetchHello();
+    loadHello();
   }, []);
 
-  return (
-    <main className="app">
-      <section className="card">
-        <h1>Puente Frontend Scaffold</h1>
-        <p>Frontend is running. Next step is connecting live lesson features.</p>
+  useEffect(() => {
+    const onPopState = () => setPath(getPath());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
-        <h2>API Hello Check</h2>
-        <p>
-          <strong>API URL:</strong> <code>{API_URL}</code>
-        </p>
-        <p>
-          <strong>Status:</strong> {apiStatus}
-        </p>
-        <p>
-          <strong>Message:</strong> {message || 'Waiting for response...'}
-        </p>
-      </section>
-    </main>
+  const goHome = () => navigate('/', setPath);
+  const goToLesson = () => navigate('/co-learning', setPath);
+  const goToLoteria = () => navigate('/loteria', setPath);
+
+  if (path === '/co-learning') {
+    return <CoLearningPage onBackHome={goHome} />;
+  }
+
+  if (path === '/loteria') {
+    return <LoteriaPage onBackHome={goHome} />;
+  }
+
+  return (
+    <HomePage
+      apiStatus={apiStatus}
+      message={message}
+      onOpenLoteria={goToLoteria}
+      onOpenCoLearning={goToLesson}
+    />
   );
 }
 
