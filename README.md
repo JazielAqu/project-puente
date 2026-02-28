@@ -1,6 +1,6 @@
 # Puente
 
-![Team Photo](Insert a Team Photo URL here)
+![Team Photo](assets/team_image.jpeg)
 [*how?*](https://help.github.com/articles/about-readmes/#relative-links-and-image-paths-in-readme-files)
 
 TODO: short project description, some sample screenshots or mockups
@@ -14,30 +14,46 @@ API contracts for parallel backend/frontend work live in `API_CONTRACTS.md`.
 ## Architecture
 
 TODO:  descriptions of code organization and tools and libraries used
-Code organization (current scaffold):
-- `src/App.jsx`: lightweight route shell (`/`, `/co-learning`, `/loteria`)
-- `src/config/api.js`: API URL config + hello-check call
-- `src/features/home/`: home screen module
-- `src/features/loteria/`: loteria page + feature service stubs
-- `src/features/co-learning/`: co-learning page + feature service stubs
-- `src/styles.css`: shared styles for home cards and placeholder pages
-- `backend/`: Express API route scaffold for both feature domains
+Code organization (planned):
+- Frontend (`project-client`): React UI with multiple views and routing.
+- Backend (`project-api`): REST API server and database access layer.
+- Shared workflow: feature branches + pull requests for all changes.
+- API: REST between client and server
 
-Libraries/tools:
+Frontend components/views (planned):
+- App (home)
+- Pre-lobby view 
+    - Input code / name
+    - In lobby before game starts
+    - host view with start button
+
+- Roleplay Component
+    - Role-selection
+    - LineComponent
+    - Nav buttons
+
+- Loteria Component
+    - Board Component
+    - Deck Component
+    - Click interactions
+    - Call Loteria button (and validation)
+    - Win/lose screen
+
+Planned libraries/tools:
 - React + Vite
 
 ## Setup
 TODO: how to get the project dev environment up and running, npm install etc
 Initial setup:
 1. `npm install`
-2. Copy `.env.example` to `.env.local` and set API URLs.
-3. `npm run dev`
+2. `npm run dev`
+3. Start backend: `npm run dev` (in API repo)
 
-Environment variables:
-- `VITE_API_URL`: primary URL used by browser requests.
-- `VITE_API_STATUS_PATH`: optional route used for API status check (default: `/api/hello`).
-- `VITE_RENDER_PUBLIC_URL`: optional fallback to your public Render URL.
-- `VITE_RENDER_INTERNAL_URL`: optional internal Render URL (for reference/server-side use only, not browser requests).
+Planned full setup (once client/api scaffolding is committed):
+1. Clone `project-client` and `project-api`.
+2. Install dependencies in each repo.
+3. Configure environment variables (`.env`) for API + database.
+4. Run backend and frontend in separate terminals.
 
 ## Deployment
 TODO: how to deploy the project
@@ -60,3 +76,4 @@ Planned deployment:
 ## Acknowledgments
 - Magic Patterns was used for UX/UI Mockups
 - Figma make was used for Figma mockups
+    - Link to mockups for project on Figma: [https://www.figma.com/design/11KKqoAOL9TjGhedlZg8Yb/Puente-Assignment--3?node-id=0-1&t=63ZWWGlSCp4hFxCW-1](https://www.figma.com/design/11KKqoAOL9TjGhedlZg8Yb/Puente-Assignment--3?node-id=0-1&t=63ZWWGlSCp4hFxCW-1)
