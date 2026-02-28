@@ -4,7 +4,12 @@
 [*how?*](https://help.github.com/articles/about-readmes/#relative-links-and-image-paths-in-readme-files)
 
 TODO: short project description, some sample screenshots or mockups
-This project is a co-learning platform! We hope to build a platform where people can help each other learn languages using a structured and fun approach!
+Puente is currently scoped to two core experiences:
+- Co-learning language lessons
+- Loteria multiplayer game
+
+This repo contains a frontend scaffold that lets both feature teams build independently.
+API contracts for parallel backend/frontend work live in `API_CONTRACTS.md`.
 
 ## Architecture
 
@@ -36,19 +41,10 @@ Frontend components/views (planned):
 
 Planned libraries/tools:
 - React + Vite
-- React Router
-- Express (API server)
-- PostgreSQL + Prisma (or Sequelize)
-- Socket.IO for real-time co-learning lesson sessions
-- Libre Translate (for translation)
-- ESLint + Prettier
-
-Real-time note:
-- For two learners to interact in the same lesson, we will use WebSockets (Socket.IO) to sync shared lesson state live, while persisting lesson data/progress in the API database.
 
 ## Setup
 TODO: how to get the project dev environment up and running, npm install etc
-Initial setup (frontend repo):
+Initial setup:
 1. `npm install`
 2. `npm run dev`
 3. Start backend: `npm run dev` (in API repo)
