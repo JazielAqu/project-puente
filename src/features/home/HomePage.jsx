@@ -1,6 +1,12 @@
 import { INTERNAL_API_URL, PUBLIC_API_URL } from '../../config/api';
 
-function HomePage({ apiStatus, message, onOpenLoteria, onOpenCoLearning }) {
+function HomePage({
+  apiStatus,
+  message,
+  onOpenLoteria,
+  onOpenCoLearning,
+  onOpenJoinCode,
+}) {
   return (
     <main className="app">
       <section className="card">
@@ -14,8 +20,13 @@ function HomePage({ apiStatus, message, onOpenLoteria, onOpenCoLearning }) {
           </button>
 
           <button type="button" className="feature-card" onClick={onOpenCoLearning}>
-            <h2>Co-learning Lesson</h2>
-            <p>Open the language lesson flow.</p>
+            <h2>Co-learning Game</h2>
+            <p>Start a co-learning game room.</p>
+          </button>
+
+          <button type="button" className="feature-card" onClick={onOpenJoinCode}>
+            <h2>Join Lobby</h2>
+            <p>Enter a game code and connect to a room.</p>
           </button>
         </div>
 
