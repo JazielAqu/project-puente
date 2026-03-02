@@ -82,3 +82,116 @@ code {
   padding: 0.5rem 0.75rem;
   cursor: pointer;
 }
+
+.lobby-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.lobby-game-type {
+  margin: -0.5rem 0 0;
+  color: #334155;
+}
+
+.game-room-input label {
+  font-weight: 600;
+}
+
+.game-room-input p {
+  margin: 0.2rem 0 0.5rem;
+  color: #475569;
+}
+
+.game-room-input input {
+  width: 100%;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+}
+
+.join-form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.join-form label {
+  font-weight: 600;
+}
+
+.join-form input {
+  width: 100%;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+}
+
+.game-code-box {
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: center;
+  background: #f8fbff;
+}
+
+.game-code-box p {
+  margin: 0;
+  color: #1e293b;
+}
+
+.game-code-box strong {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.9rem;
+  letter-spacing: 0.3rem;
+  color: #0f172a;
+}
+
+.players-card {
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 1rem;
+  background: #ffffff;
+}
+
+.players-card h2 {
+  margin-top: 0;
+}
+
+.players-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.lobby-start-button {
+  width: 100%;
+  padding: 0.75rem 1rem;
+}
+
+.lobby-start-button.inactive {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.lobby-start-button.active {
+  background: #d1fae5;
+  border-color: #34d399;
+  color: #065f46;
+  font-weight: 600;
+}
+
+.lobby-feedback {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.lobby-feedback.success {
+  color: #047857;
+}
+
+.lobby-feedback.error {
+  color: #b91c1c;
+}

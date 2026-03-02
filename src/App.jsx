@@ -3,6 +3,9 @@ import { fetchHello } from './config/api';
 import HomePage from './features/home/HomePage';
 import LoteriaPage from './features/loteria/LoteriaPage';
 import CoLearningPage from './features/co-learning/CoLearningPage';
+import StartGameLobbyPage from './features/start-game-lobby/StartGameLobbyPage';
+import JoinGameCodePage from './features/join-game-code/JoinGameCodePage';
+import JoinedGameLobbyPage from './features/join-game-code/JoinedGameLobbyPage';
 
 function getPath() {
   return window.location.pathname || '/';
@@ -43,8 +46,12 @@ function App() {
   }, []);
 
   const goHome = () => navigate('/', setPath);
-  const goToLesson = () => navigate('/co-learning', setPath);
-  const goToLoteria = () => navigate('/loteria', setPath);
+  const goToLobby = (gameType) => navigate(`/start-game-lobby/${gameType}`, setPath);
+  const goToJoinCode = () => navigate('/join-game-code', setPath);
+  const goToGameScreen = (gameType) =>
+    navigate(gameType === 'co-learning' ? '/co-learning' : '/loteria', setPath);
+  const goToJoinedLobby = ({ gameType, gameCode, roomId }) =>
+    navigate(`/join-game-lobby/${gameType}/${gameCode}?roomId=${encodeURIComponent(roomId)}`, setPath);
 
   if (path === '/co-learning') {
     return <CoLearningPage onBackHome={goHome} />;
@@ -54,12 +61,40 @@ function App() {
     return <LoteriaPage onBackHome={goHome} />;
   }
 
+  if (path.startsWith('/start-game-lobby/')) {
+    const gameType = path.replace('/start-game-lobby/', '');
+    return <StartGameLobbyPage gameType={gameType} onBackHome={goHome} />;
+  }
+
+  if (path === '/join-game-code') {
+    return <JoinGameCodePage onBackHome={goHome} onJoinSuccess={goToJoinedLobby} />;
+  }
+
+  if (path.startsWith('/join-game-lobby/')) {
+    const url = new URL(window.location.href);
+    const routeParts = url.pathname.replace('/join-game-lobby/', '').split('/');
+    const gameType = routeParts[0] || 'loteria';
+    const gameCode = routeParts[1] || '';
+    const roomId = url.searchParams.get('roomId') || '';
+
+    return (
+      <JoinedGameLobbyPage
+        gameType={gameType}
+        gameCode={gameCode}
+        roomId={roomId}
+        onBackHome={goHome}
+        onEnterGame={goToGameScreen}
+      />
+    );
+  }
+
   return (
     <HomePage
       apiStatus={apiStatus}
       message={message}
-      onOpenLoteria={goToLoteria}
-      onOpenCoLearning={goToLesson}
+      onOpenLoteria={() => goToLobby('loteria')}
+      onOpenCoLearning={() => goToLobby('co-learning')}
+      onOpenJoinCode={goToJoinCode}
     />
   );
 }
