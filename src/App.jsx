@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
 import { fetchHello } from './config/api';
 import HomePage from './features/home/HomePage';
 import LoteriaPage from './features/loteria/LoteriaPage';
@@ -6,6 +7,11 @@ import CoLearningPage from './features/co-learning/CoLearningPage';
 import StartGameLobbyPage from './features/start-game-lobby/StartGameLobbyPage';
 import JoinGameCodePage from './features/join-game-code/JoinGameCodePage';
 import JoinedGameLobbyPage from './features/join-game-code/JoinedGameLobbyPage';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const socket = io("http://localhost:3001", {
+    autoConnect: false
+  })
 
 function getPath() {
   return window.location.pathname || '/';
@@ -36,6 +42,26 @@ function App() {
       }
     };
 
+    // connect in to server
+    // use it in the useEffect so it only connects once
+    // (else connects like 5 times)
+    socket.connect()
+
+    socket.on('connect', () => {
+      socket.on('welcome', (data) => {
+        console.log('msg from server!: ', data)
+      })
+    })
+
+    socket.emit('msg', "Haiiiiiiiii")
+
+    // make sure to clean up connection 
+    // remove listeners and disconnect
+    return () => {
+      socket.off('connect')
+      socket.disconnect()
+    }
+    
     loadHello();
   }, []);
 
