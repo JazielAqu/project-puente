@@ -18,10 +18,11 @@ function getPath() {
 }
 
 function navigate(path, setPath) {
-  if (window.location.pathname !== path) {
+  const currentPath = `${window.location.pathname}${window.location.search}`;
+  if (currentPath !== path) {
     window.history.pushState({}, '', path);
   }
-  setPath(path);
+  setPath(window.location.pathname || '/');
 }
 
 function App() {
@@ -93,13 +94,34 @@ function App() {
   }
   const goToLobby = (gameType) => navigate(`/start-game-lobby/${gameType}`, setPath);
   const goToJoinCode = () => navigate('/join-game-code', setPath);
-  const goToGameScreen = (gameType) =>
-    navigate(gameType === 'co-learning' ? '/co-learning' : '/loteria', setPath);
-  const goToJoinedLobby = ({ gameType, gameCode, roomId }) =>
-    navigate(`/join-game-lobby/${gameType}/${gameCode}?roomId=${encodeURIComponent(roomId)}`, setPath);
+  const goToGameScreen = ({ gameType, roomId = '', role = '', userId = '' }) => {
+    const basePath = gameType === 'co-learning' ? '/co-learning' : '/loteria';
+    const params = new URLSearchParams();
+
+    if (roomId) params.set('roomId', roomId);
+    if (role) params.set('role', role);
+    if (userId) params.set('userId', userId);
+
+    const query = params.toString();
+    navigate(query ? `${basePath}?${query}` : basePath, setPath);
+  };
+  const goToJoinedLobbyWithUser = ({ gameType, gameCode, roomId, joinedUserId }) => {
+    const params = new URLSearchParams();
+    params.set('roomId', roomId || '');
+    if (joinedUserId) params.set('userId', joinedUserId);
+    navigate(`/join-game-lobby/${gameType}/${gameCode}?${params.toString()}`, setPath);
+  };
 
   if (path === '/co-learning') {
-    return <CoLearningPage onBackHome={goHome} />;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      <CoLearningPage
+        roomId={params.get('roomId') || ''}
+        role={params.get('role') || 'host'}
+        userId={params.get('userId') || ''}
+        onBackHome={goHome}
+      />
+    );
   }
 
   if (path === '/loteria') {
@@ -112,7 +134,7 @@ function App() {
   }
 
   if (path === '/join-game-code') {
-    return <JoinGameCodePage onBackHome={goHome} onJoinSuccess={goToJoinedLobby} />;
+    return <JoinGameCodePage onBackHome={goHome} onJoinSuccess={goToJoinedLobbyWithUser} />;
   }
 
   if (path.startsWith('/join-game-lobby/')) {
@@ -121,12 +143,14 @@ function App() {
     const gameType = routeParts[0] || 'loteria';
     const gameCode = routeParts[1] || '';
     const roomId = url.searchParams.get('roomId') || '';
+    const userId = url.searchParams.get('userId') || '';
 
     return (
       <JoinedGameLobbyPage
         gameType={gameType}
         gameCode={gameCode}
         roomId={roomId}
+        userId={userId}
         onBackHome={goHome}
         onEnterGame={goToGameScreen}
       />
