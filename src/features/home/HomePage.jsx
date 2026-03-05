@@ -1,4 +1,6 @@
 import { INTERNAL_API_URL, PUBLIC_API_URL } from '../../config/api';
+import CreateGameButton from './components/createGameButton.jsx';
+import JoinGameButton from './components/joinGameButton.jsx';
 
 function HomePage({
   apiStatus,
@@ -6,6 +8,7 @@ function HomePage({
   onOpenLoteria,
   onOpenCoLearning,
   onOpenJoinCode,
+  socket,
 }) {
   return (
     <main className="app">
@@ -14,20 +17,25 @@ function HomePage({
         <p>Choose a feature to start building.</p>
 
         <div className="feature-grid">
-          <button type="button" className="feature-card" onClick={onOpenLoteria}>
-            <h2>Loteria</h2>
-            <p>Start a multiplayer loteria game.</p>
-          </button>
+          <CreateGameButton 
+            socket = {socket}
+            title = "Loteria"
+            subtitle = "Start a multiplayer loteria game."
+            onOpenGame = {onOpenLoteria} 
+          />
 
-          <button type="button" className="feature-card" onClick={onOpenCoLearning}>
-            <h2>Co-learning Game</h2>
-            <p>Start a co-learning game room.</p>
-          </button>
+          <CreateGameButton 
+            socket = {socket}
+            title = "Co-learning Game"
+            subtitle = "Start a co-learning game room."
+            onOpenGame = {onOpenCoLearning} 
+          />
 
-          <button type="button" className="feature-card" onClick={onOpenJoinCode}>
-            <h2>Join Lobby</h2>
-            <p>Enter a game code and connect to a room.</p>
-          </button>
+          <JoinGameButton 
+            title = "Join Lobby"
+            subtitle = "Enter a game code and connect to a room."
+            onOpenGame = {onOpenJoinCode} 
+          />
         </div>
 
         <h2>API Hello Check</h2>
