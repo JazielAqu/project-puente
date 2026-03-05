@@ -4,6 +4,7 @@ import {
   getLobbyByCode,
   getLobbyByRoomId,
 } from '../start-game-lobby/localLobbyStore';
+import { socket } from '../../App';
 
 function normalizeCode(value) {
   return String(value || '').replace(/\D/g, '').slice(0, 5);
@@ -33,52 +34,55 @@ export async function joinLobbyWithCode({ gameCode, displayName }) {
   }
 
   try {
-    const response = await fetch(`${PUBLIC_API_URL}/api/lobbies/join`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ gameCode: normalizedCode, displayName: normalizedName }),
-    });
+    // connect socket to server
+    socket.connect()
+    // try to join room via gameCode
+    socket.emit('reqJoin', [gameCode, displayName])
+    
+  //   const response = await fetch(`${PUBLIC_API_URL}/api/lobbies/join`, {
+  //     method: 'POST',
+  //     headers: { 'Content-Type': 'application/json' },
+  //     body: JSON.stringify({ gameCode: normalizedCode, displayName: normalizedName }),
+  //   });
 
-    if (response.ok) {
-      const data = await response.json();
-      const gameType = normalizeGameType(data.gameType, data.roomId);
+  //   if (response.ok) {
+  //     const data = await response.json();
+  //     const gameType = normalizeGameType(data.gameType, data.roomId);
 
-      return {
-        gameType,
-        roomId: data.roomId,
-        gameCode: normalizedCode,
-        maxPlayers: inferMaxPlayers(gameType, data.maxPlayers),
-        joinedUserId: data.userId || data.joinedUserId || '',
-      };
-    }
+  //     return {
+  //       gameType,
+  //       roomId: data.roomId,
+  //       gameCode: normalizedCode,
+  //       maxPlayers: inferMaxPlayers(gameType, data.maxPlayers),
+  //     };
+  //   }
   } catch (_error) {
     // Fallback to local lobby bridge while backend join endpoint is in progress.
   }
 
-  const lobby = getLobbyByCode(normalizedCode);
-  if (!lobby) {
-    throw new Error('Game code not found. Please confirm with the host and try again.');
-  }
+  // const lobby = getLobbyByCode(normalizedCode);
+  // if (!lobby) {
+  //   throw new Error('Game code not found. Please confirm with the host and try again.');
+  // }
 
-  const player = {
-    userId: `guest_${Date.now()}`,
-    displayName: normalizedName,
-  };
+  // const player = {
+  //   userId: `guest_${Date.now()}`,
+  //   displayName: normalizedName,
+  // };
 
-  const updatedLobby = addPlayerToLobby(normalizedCode, player);
-  if (updatedLobby?.joinBlocked === 'full') {
-    throw new Error('This lobby is full. Ask the host for another game code.');
-  }
+  // const updatedLobby = addPlayerToLobby(normalizedCode, player);
+  // if (updatedLobby?.joinBlocked === 'full') {
+  //   throw new Error('This lobby is full. Ask the host for another game code.');
+  // }
 
-  const activeLobby = updatedLobby || lobby;
+  // const activeLobby = updatedLobby || lobby;
 
-  return {
-    gameType: activeLobby.gameType,
-    roomId: activeLobby.roomId,
-    gameCode: normalizedCode,
-    maxPlayers: inferMaxPlayers(activeLobby.gameType, activeLobby.maxPlayers),
-    joinedUserId: player.userId,
-  };
+  // return {
+  //   gameType: activeLobby.gameType,
+  //   roomId: activeLobby.roomId,
+  //   gameCode: normalizedCode,
+  //   maxPlayers: inferMaxPlayers(activeLobby.gameType, activeLobby.maxPlayers),
+  // };
 }
 
 export async function getJoinedLobbyState({ roomId, gameCode, gameType }) {
