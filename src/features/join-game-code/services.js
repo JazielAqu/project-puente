@@ -48,6 +48,7 @@ export async function joinLobbyWithCode({ gameCode, displayName }) {
         roomId: data.roomId,
         gameCode: normalizedCode,
         maxPlayers: inferMaxPlayers(gameType, data.maxPlayers),
+        joinedUserId: data.userId || data.joinedUserId || '',
       };
     }
   } catch (_error) {
@@ -76,6 +77,7 @@ export async function joinLobbyWithCode({ gameCode, displayName }) {
     roomId: activeLobby.roomId,
     gameCode: normalizedCode,
     maxPlayers: inferMaxPlayers(activeLobby.gameType, activeLobby.maxPlayers),
+    joinedUserId: player.userId,
   };
 }
 

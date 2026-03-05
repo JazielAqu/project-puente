@@ -16,7 +16,7 @@ const GAME_SETTINGS = {
   },
 };
 
-function StartGameLobbyPage({ gameType, onBackHome }) {
+function StartGameLobbyPage({ gameType, onBackHome, onEnterGame }) {
   const settings = GAME_SETTINGS[gameType] || GAME_SETTINGS.loteria;
 
   const [roomName, setRoomName] = useState(`${settings.title} Room`);
@@ -91,6 +91,14 @@ function StartGameLobbyPage({ gameType, onBackHome }) {
     try {
       await startLobbyGame(gameType, roomId);
       setStartState('success');
+      window.setTimeout(() => {
+        onEnterGame({
+          gameType,
+          roomId,
+          role: 'host',
+          userId: 'host_local',
+        });
+      }, 700);
     } catch (_error) {
       setStartState('error');
     }

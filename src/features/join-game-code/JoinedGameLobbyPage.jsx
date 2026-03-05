@@ -12,7 +12,7 @@ const GAME_SETTINGS = {
   },
 };
 
-function JoinedGameLobbyPage({ gameType, gameCode, roomId, onBackHome, onEnterGame }) {
+function JoinedGameLobbyPage({ gameType, gameCode, roomId, userId, onBackHome, onEnterGame }) {
   const settings = GAME_SETTINGS[gameType] || GAME_SETTINGS.loteria;
 
   const [players, setPlayers] = useState([]);
@@ -45,15 +45,25 @@ function JoinedGameLobbyPage({ gameType, gameCode, roomId, onBackHome, onEnterGa
   }, [gameCode, gameType, roomId]);
 
   useEffect(() => {
-    if (lobbyStatus !== 'active' || transitionState !== 'idle') return undefined;
+    if (lobbyStatus === 'active' && transitionState === 'idle') {
+      setTransitionState('starting');
+    }
+  }, [lobbyStatus, transitionState]);
 
-    setTransitionState('starting');
+  useEffect(() => {
+    if (transitionState !== 'starting') return undefined;
+
     const timeoutId = window.setTimeout(() => {
-      onEnterGame(gameType);
+      onEnterGame({
+        gameType,
+        roomId,
+        role: 'participant',
+        userId,
+      });
     }, 900);
 
     return () => window.clearTimeout(timeoutId);
-  }, [gameType, lobbyStatus, onEnterGame, transitionState]);
+  }, [gameType, onEnterGame, roomId, transitionState, userId]);
 
   const playerCount = players.length;
   const statusText = useMemo(() => {
