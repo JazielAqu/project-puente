@@ -7,6 +7,7 @@ import CoLearningPage from './features/co-learning/CoLearningPage';
 import StartGameLobbyPage from './features/start-game-lobby/StartGameLobbyPage';
 import JoinGameCodePage from './features/join-game-code/JoinGameCodePage';
 import JoinedGameLobbyPage from './features/join-game-code/JoinedGameLobbyPage';
+import useStore from './store/globalStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 export const socket = io("http://localhost:3001", {
@@ -28,7 +29,10 @@ function App() {
   const [path, setPath] = useState(getPath);
   const [apiStatus, setApiStatus] = useState('idle');
   const [message, setMessage] = useState('');
-  const [gameData, setGameData] = useState(null)
+
+  // global game data
+  const gameData = useStore(s => s.gameData)
+  const setGameData = useStore(s => s.setGameData)
 
   useEffect(() => {
     const loadHello = async () => {
@@ -88,15 +92,13 @@ function App() {
     if (gameData !== null) {
       socket.emit('exitRoom', gameData.code)
     }
-    socket.disconnect()
     navigate('/', setPath);
   }
   const goToLobby = (gameType) => navigate(`/start-game-lobby/${gameType}`, setPath);
   const goToJoinCode = () => navigate('/join-game-code', setPath);
   const goToGameScreen = (gameType) =>
     navigate(gameType === 'co-learning' ? '/co-learning' : '/loteria', setPath);
-  const goToJoinedLobby = ({ gameType, gameCode, roomId }) =>
-    navigate(`/join-game-lobby/${gameType}/${gameCode}?roomId=${encodeURIComponent(roomId)}`, setPath);
+  const goToJoinedLobby = () => navigate('/join-game-lobby', setPath);
 
   if (path === '/co-learning') {
     return <CoLearningPage onBackHome={goHome} />;
@@ -115,22 +117,10 @@ function App() {
     return <JoinGameCodePage onBackHome={goHome} onJoinSuccess={goToJoinedLobby} />;
   }
 
-  if (path.startsWith('/join-game-lobby/')) {
-    const url = new URL(window.location.href);
-    const routeParts = url.pathname.replace('/join-game-lobby/', '').split('/');
-    const gameType = routeParts[0] || 'loteria';
-    const gameCode = routeParts[1] || '';
-    const roomId = url.searchParams.get('roomId') || '';
-
-    return (
-      <JoinedGameLobbyPage
-        gameType={gameType}
-        gameCode={gameCode}
-        roomId={roomId}
-        onBackHome={goHome}
-        onEnterGame={goToGameScreen}
-      />
-    );
+  // shortened this setup call since all the important info is 
+  // stored globally with gameData, no need to encode in URL
+  if (path === '/join-game-lobby') {
+    return <JoinedGameLobbyPage onBackHome={goHome} onEnterGame={goToGameScreen} />;
   }
 
   return (

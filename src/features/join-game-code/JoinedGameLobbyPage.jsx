@@ -1,49 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getJoinedLobbyState } from './services';
+import useStore from '../../store/globalStore';
 
-const GAME_SETTINGS = {
-  loteria: {
-    title: 'Loteria',
-    maxPlayers: 8,
-  },
-  'co-learning': {
-    title: 'Co-learning Game',
-    maxPlayers: 2,
-  },
+const GAME_TYPE_MAP = {
+  lot: 'loteria',
+  cl: 'co-learning',
 };
 
-function JoinedGameLobbyPage({ gameType, gameCode, roomId, onBackHome, onEnterGame }) {
-  const settings = GAME_SETTINGS[gameType] || GAME_SETTINGS.loteria;
+function JoinedGameLobbyPage({ onBackHome, onEnterGame }) {
+  // get global gameData
+  const gameData = useStore(s => s.gameData)
 
-  const [players, setPlayers] = useState([]);
-  const [lobbyStatus, setLobbyStatus] = useState('waiting');
-  const [loadError, setLoadError] = useState('');
+  // extract info from global data
+  const gameType = GAME_TYPE_MAP[gameData?.type ?? 'loteria']
+  const gameCode = String(gameData?.code ?? '-----');
+  const maxPlayers = gameData?.max ?? (gameType === 'loteria' ? 8 : 2);
+  const users = gameData?.users ?? [];
+  const playerCount = users.length;
+  const lobbyStatus = gameData?.status ?? 'waiting';
+
+  // use local store for temp states
   const [transitionState, setTransitionState] = useState('idle');
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadState = async () => {
-      try {
-        const state = await getJoinedLobbyState({ roomId, gameCode, gameType });
-        if (cancelled) return;
-        setPlayers(state.players || []);
-        setLobbyStatus(state.status || 'waiting');
-        setLoadError('');
-      } catch (error) {
-        if (cancelled) return;
-        setLoadError(error.message || 'Could not load lobby.');
-      }
-    };
-
-    loadState();
-    const intervalId = window.setInterval(loadState, 3000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(intervalId);
-    };
-  }, [gameCode, gameType, roomId]);
-
+  // watches for when host 'starts' game (on change of transition state)
   useEffect(() => {
     if (lobbyStatus !== 'active' || transitionState !== 'idle') return undefined;
 
@@ -55,24 +33,34 @@ function JoinedGameLobbyPage({ gameType, gameCode, roomId, onBackHome, onEnterGa
     return () => window.clearTimeout(timeoutId);
   }, [gameType, lobbyStatus, onEnterGame, transitionState]);
 
-  const playerCount = players.length;
   const statusText = useMemo(() => {
     if (transitionState === 'starting') {
       return 'Host started the game. Starting in a moment...';
     }
-    return `Waiting for the host to start... (${playerCount}/${settings.maxPlayers})`;
-  }, [playerCount, settings.maxPlayers, transitionState]);
+    return `Waiting for the host to start... (${playerCount}/${maxPlayers})`;
+  }, [playerCount, maxPlayers, transitionState]);
+
+  // if no game data loaded yet
+  if (!gameData) {
+    return (
+      <main className="app">
+        <section className="card lobby-card">
+          <p>Loading lobby...</p>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="app">
       <section className="card lobby-card">
         <h1>Start_Game_Lobby</h1>
-        <p className="lobby-game-type">{settings.title}</p>
+        <p className="lobby-game-type">{gameType}</p>
 
         <div className="game-room-input">
           <label>Game Room</label>
           <p>Share the code with your family!</p>
-          <input type="text" value={`${settings.title} Room`} readOnly />
+          <input type="text" value={`${gameType} Room`} readOnly />
         </div>
 
         <div className="game-code-box">
@@ -81,10 +69,10 @@ function JoinedGameLobbyPage({ gameType, gameCode, roomId, onBackHome, onEnterGa
         </div>
 
         <section className="players-card">
-          <h2>Players ({playerCount}/{settings.maxPlayers})</h2>
+          <h2>Players ({playerCount}/{maxPlayers})</h2>
           <ul>
-            {players.map((player) => (
-              <li key={player.userId}>{player.displayName}</li>
+            {users.map((userId) => (
+              <li key={userId}>{userId}</li>
             ))}
           </ul>
         </section>
@@ -97,7 +85,6 @@ function JoinedGameLobbyPage({ gameType, gameCode, roomId, onBackHome, onEnterGa
           {statusText}
         </button>
 
-        {loadError && <p className="lobby-feedback error">{loadError}</p>}
 
         <button type="button" className="button" onClick={onBackHome}>
           Back to Home

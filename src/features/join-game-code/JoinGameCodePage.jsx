@@ -1,25 +1,65 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { joinLobbyWithCode } from './services';
+import useStore from '../../store/globalStore';
+
+// incase server takes too long to respond,
+// has timeout timer
+const JOIN_TIMEOUT_MS = 8000;
 
 function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
+  const gameData = useStore(s => s.gameData)
+
   const [gameCode, setGameCode] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [submitState, setSubmitState] = useState('idle');
   const [error, setError] = useState('');
 
-  const onSubmit = async (event) => {
+  // track if we are waiting for server response
+  const waitingForResponse = useRef(false);
+
+  useEffect(() => {
+    if (!waitingForResponse.current) return;
+    if (gameData === undefined) return; // not yet initialised
+
+    if (gameData === null) {
+      // gameData returns null in case of error (no/full lobby)
+      setSubmitState('error');
+      setError('Game code not found or lobby is full. Please try again.');
+      waitingForResponse.current = false;
+      return;
+    }
+
+    // join was accepted => navigate to the lobby.
+    waitingForResponse.current = false;
+    setSubmitState('idle');
+    onJoinSuccess();
+  }, [gameData, onJoinSuccess]);
+
+  const onSubmit = (event) => {
     event.preventDefault();
-    setSubmitState('loading');
     setError('');
 
     try {
-      const joinedLobby = await joinLobbyWithCode({ gameCode, displayName });
-      setSubmitState('success');
-      onJoinSuccess(joinedLobby);
+      joinLobbyWithCode({ gameCode, displayName });
+
     } catch (joinError) {
-      setSubmitState('error');
       setError(joinError.message || 'Could not join lobby.');
+      return
     }
+
+    // toggle waitResponse to let us know we are waiting for
+    // gameData to update
+    setSubmitState('loading');
+    waitingForResponse.current = true
+
+    // timeout in case the socket never responds (may become overloaded @ technigala?) (hope it never happens tho)
+    setTimeout(() => {
+      if (!waitingForResponse.current) return;
+      waitingForResponse.current = false;
+      setSubmitState('error');
+      setError('No response from server. Check your connection and try again.');
+    }, JOIN_TIMEOUT_MS);
+
   };
 
   return (
