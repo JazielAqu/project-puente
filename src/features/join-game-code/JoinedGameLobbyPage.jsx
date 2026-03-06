@@ -6,32 +6,54 @@ const GAME_TYPE_MAP = {
   cl: 'co-learning',
 };
 
-function JoinedGameLobbyPage({ onBackHome, onEnterGame }) {
-  // get global gameData
-  const gameData = useStore(s => s.gameData)
+function normalizePlayers(users) {
+  if (!Array.isArray(users)) return [];
 
-  // extract info from global data
-  const gameType = GAME_TYPE_MAP[gameData?.type ?? 'loteria']
-  const gameCode = String(gameData?.code ?? '-----');
+  return users.map((user, index) => {
+    if (typeof user === 'string') {
+      return { userId: user || `user_${index + 1}`, displayName: user || `Player ${index + 1}` };
+    }
+
+    return {
+      userId: user?.userId || user?.id || `user_${index + 1}`,
+      displayName: user?.displayName || user?.name || `Player ${index + 1}`,
+    };
+  });
+}
+
+function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode, roomId, userId, onBackHome, onEnterGame }) {
+  const gameData = useStore((s) => s.gameData);
+
+  const gameType = GAME_TYPE_MAP[gameData?.type] || routeGameType || 'loteria';
+  const gameCode = String(gameData?.code ?? routeGameCode ?? '-----');
+  const resolvedRoomId = roomId || gameData?.roomID || '';
   const maxPlayers = gameData?.max ?? (gameType === 'loteria' ? 8 : 2);
-  const users = gameData?.users ?? [];
-  const playerCount = users.length;
+  const players = normalizePlayers(gameData?.users ?? []);
+  const playerCount = players.length;
   const lobbyStatus = gameData?.status ?? 'waiting';
 
-  // use local store for temp states
   const [transitionState, setTransitionState] = useState('idle');
 
-  // watches for when host 'starts' game (on change of transition state)
   useEffect(() => {
-    if (lobbyStatus !== 'active' || transitionState !== 'idle') return undefined;
+    if (lobbyStatus === 'active' && transitionState === 'idle') {
+      setTransitionState('starting');
+    }
+  }, [lobbyStatus, transitionState]);
 
-    setTransitionState('starting');
+  useEffect(() => {
+    if (transitionState !== 'starting') return undefined;
+
     const timeoutId = window.setTimeout(() => {
-      onEnterGame(gameType);
+      onEnterGame({
+        gameType,
+        roomId: resolvedRoomId,
+        role: 'participant',
+        userId,
+      });
     }, 900);
 
     return () => window.clearTimeout(timeoutId);
-  }, [gameType, lobbyStatus, onEnterGame, transitionState]);
+  }, [gameType, onEnterGame, resolvedRoomId, transitionState, userId]);
 
   const statusText = useMemo(() => {
     if (transitionState === 'starting') {
@@ -40,8 +62,7 @@ function JoinedGameLobbyPage({ onBackHome, onEnterGame }) {
     return `Waiting for the host to start... (${playerCount}/${maxPlayers})`;
   }, [playerCount, maxPlayers, transitionState]);
 
-  // if no game data loaded yet
-  if (!gameData) {
+  if (gameData === undefined && !routeGameCode) {
     return (
       <main className="app">
         <section className="card lobby-card">
@@ -71,8 +92,8 @@ function JoinedGameLobbyPage({ onBackHome, onEnterGame }) {
         <section className="players-card">
           <h2>Players ({playerCount}/{maxPlayers})</h2>
           <ul>
-            {users.map((userId) => (
-              <li key={userId}>{userId}</li>
+            {players.map((player) => (
+              <li key={player.userId}>{player.displayName}</li>
             ))}
           </ul>
         </section>
@@ -84,7 +105,6 @@ function JoinedGameLobbyPage({ onBackHome, onEnterGame }) {
         >
           {statusText}
         </button>
-
 
         <button type="button" className="button" onClick={onBackHome}>
           Back to Home

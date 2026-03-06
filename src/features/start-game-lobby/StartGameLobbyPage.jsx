@@ -1,9 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  createLobby,
-  fetchLobbyState,
-  startLobbyGame,
-} from './services';
+import { useMemo, useState } from 'react';
+import { startLobbyGame } from './services';
 import useStore from '../../store/globalStore';
 
 const GAME_TYPE_MAP = {
@@ -11,15 +7,10 @@ const GAME_TYPE_MAP = {
   cl: 'co-learning',
 };
 
+function StartGameLobbyPage({ onBackHome, onEnterGame }) {
+  const gameData = useStore((s) => s.gameData);
 
-function StartGameLobbyPage({ onBackHome }) {
-  // get global game data from global store
-  const gameData = useStore(s => s.gameData)
-
-  // get display title from game type abbreivation
   const gameType = GAME_TYPE_MAP[gameData?.type] ?? 'loteria';
-
-  // extract data from gameData object
   const roomId = gameData?.roomID ?? '';
   const gameCode = String(gameData?.code ?? '-----');
   const maxPlayers = gameData?.max ?? (gameType === 'loteria' ? 8 : 2);
@@ -27,7 +18,6 @@ function StartGameLobbyPage({ onBackHome }) {
   const playerCount = users.length;
   const hasEnoughPlayers = playerCount > 1;
 
-  // set roomname + state with local stores
   const [roomName, setRoomName] = useState(`${gameType} Room`);
   const [startState, setStartState] = useState('idle');
 
@@ -47,12 +37,21 @@ function StartGameLobbyPage({ onBackHome }) {
     try {
       await startLobbyGame(gameType, roomId);
       setStartState('success');
+      if (onEnterGame) {
+        window.setTimeout(() => {
+          onEnterGame({
+            gameType,
+            roomId,
+            role: 'host',
+            userId: 'host_local',
+          });
+        }, 700);
+      }
     } catch (_error) {
       setStartState('error');
     }
   };
 
-  // if no game data loaded yet, return loading text
   if (!gameData) {
     return (
       <main className="app">
@@ -63,7 +62,6 @@ function StartGameLobbyPage({ onBackHome }) {
     );
   }
 
-  // render lobby
   return (
     <main className="app">
       <section className="card lobby-card">
