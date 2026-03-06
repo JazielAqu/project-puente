@@ -50,22 +50,24 @@ async function request(url, options = {}) {
 }
 
 export async function createLobby(gameType) {
-  const maxPlayers = gameType === 'loteria' ? 8 : 2;
-  const endpoint =
-    gameType === 'loteria'
-      ? `${PUBLIC_API_URL}/api/loteria/lobbies`
-      : `${PUBLIC_API_URL}/api/co-learning/sessions`;
+  // passed gameData from global useStore
 
-  const payload =
-    gameType === 'loteria'
-      ? { hostUserId: HOST_PLAYER.userId, maxPlayers }
-      : { language: 'es', topic: 'Family Game Night', difficulty: 'beginner' };
+  // const maxPlayers = gameType === 'loteria' ? 8 : 2;
+  // const endpoint =
+  //   gameType === 'loteria'
+  //     ? `${PUBLIC_API_URL}/api/loteria/lobbies`
+  //     : `${PUBLIC_API_URL}/api/co-learning/sessions`;
+
+  // const payload =
+  //   gameType === 'loteria'
+  //     ? { hostUserId: HOST_PLAYER.userId, maxPlayers }
+  //     : { language: 'es', topic: 'Family Game Night', difficulty: 'beginner' };
 
   try {
-    const data = await request(endpoint, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+    // const data = await request(endpoint, {
+    //   method: 'POST',
+    //   body: JSON.stringify(payload),
+    // });
 
     const roomId = extractRoomId(data, gameType);
 

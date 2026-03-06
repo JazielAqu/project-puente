@@ -7,11 +7,12 @@ import CoLearningPage from './features/co-learning/CoLearningPage';
 import StartGameLobbyPage from './features/start-game-lobby/StartGameLobbyPage';
 import JoinGameCodePage from './features/join-game-code/JoinGameCodePage';
 import JoinedGameLobbyPage from './features/join-game-code/JoinedGameLobbyPage';
+import useStore from './store/globalStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-export const socket = io("http://localhost:3001", {
-    autoConnect: false
-  })
+export const socket = io('http://localhost:3001', {
+  autoConnect: false,
+});
 
 function getPath() {
   return window.location.pathname || '/';
@@ -29,7 +30,10 @@ function App() {
   const [path, setPath] = useState(getPath);
   const [apiStatus, setApiStatus] = useState('idle');
   const [message, setMessage] = useState('');
-  const [gameData, setGameData] = useState(null)
+
+  // global game data
+  const gameData = useStore((s) => s.gameData);
+  const setGameData = useStore((s) => s.setGameData);
 
   useEffect(() => {
     const loadHello = async () => {
@@ -44,40 +48,33 @@ function App() {
       }
     };
 
-    // connect in to server
-    // use it in the useEffect so it only connects once
-    // (else connects like 5 times)
     if (socket.connected) {
-      socket.disconnect()
+      socket.disconnect();
     }
 
     socket.on('connect', () => {
-      console.log("connected to server :)")
-    })
+      console.log('connected to server :)');
+    });
 
     socket.on('create', (data) => {
-        console.log('msg from server!: ', data)
-        setGameData(data)
-      })
+      console.log('msg from server!: ', data);
+      setGameData(data);
+    });
 
     socket.on('roomUpdate', (data) => {
-      console.log('Server sent updated gameInfo: ', data)
-      setGameData(data)
-    })
+      console.log('Server sent updated gameInfo: ', data);
+      setGameData(data);
+    });
 
-    // make sure to clean up connection 
-    // remove listeners and disconnect
-    return () => {
-      // there might be a way to remove all in one for loop
-      // will refactor l8r
-      socket.off('connect')
-      socket.off('create')
-      socket.off('roomUpdate')
-      socket.disconnect()
-    }
-    
     loadHello();
-  }, []);
+
+    return () => {
+      socket.off('connect');
+      socket.off('create');
+      socket.off('roomUpdate');
+      socket.disconnect();
+    };
+  }, [setGameData]);
 
   useEffect(() => {
     const onPopState = () => setPath(getPath());
@@ -87,14 +84,21 @@ function App() {
 
   const goHome = () => {
     if (gameData !== null) {
-      socket.emit('exitRoom', gameData.code)
+      socket.emit('exitRoom', gameData.code);
     }
-    socket.disconnect()
     navigate('/', setPath);
-  }
+  };
+
   const goToLobby = (gameType) => navigate(`/start-game-lobby/${gameType}`, setPath);
   const goToJoinCode = () => navigate('/join-game-code', setPath);
-  const goToGameScreen = ({ gameType, roomId = '', role = '', userId = '' }) => {
+
+  const goToGameScreen = (input) => {
+    if (typeof input === 'string') {
+      navigate(input === 'co-learning' ? '/co-learning' : '/loteria', setPath);
+      return;
+    }
+
+    const { gameType, roomId = '', role = '', userId = '' } = input || {};
     const basePath = gameType === 'co-learning' ? '/co-learning' : '/loteria';
     const params = new URLSearchParams();
 
@@ -105,7 +109,15 @@ function App() {
     const query = params.toString();
     navigate(query ? `${basePath}?${query}` : basePath, setPath);
   };
-  const goToJoinedLobbyWithUser = ({ gameType, gameCode, roomId, joinedUserId }) => {
+
+  const goToJoinedLobby = () => navigate('/join-game-lobby', setPath);
+
+  const goToJoinedLobbyWithUser = ({ gameType, gameCode, roomId, joinedUserId } = {}) => {
+    if (!gameType || !gameCode) {
+      goToJoinedLobby();
+      return;
+    }
+
     const params = new URLSearchParams();
     params.set('roomId', roomId || '');
     if (joinedUserId) params.set('userId', joinedUserId);
@@ -129,18 +141,23 @@ function App() {
   }
 
   if (path.startsWith('/start-game-lobby/')) {
-    const gameType = path.replace('/start-game-lobby/', '');    
-    return <StartGameLobbyPage gameType={gameType} onBackHome={goHome} />;
+    const gameType = path.replace('/start-game-lobby/', '');
+    return <StartGameLobbyPage gameType={gameType} onBackHome={goHome} onEnterGame={goToGameScreen} />;
   }
 
   if (path === '/join-game-code') {
-    return <JoinGameCodePage onBackHome={goHome} onJoinSuccess={goToJoinedLobbyWithUser} />;
+    return (
+      <JoinGameCodePage
+        onBackHome={goHome}
+        onJoinSuccess={goToJoinedLobbyWithUser}
+      />
+    );
   }
 
-  if (path.startsWith('/join-game-lobby/')) {
+  if (path === '/join-game-lobby' || path.startsWith('/join-game-lobby/')) {
     const url = new URL(window.location.href);
     const routeParts = url.pathname.replace('/join-game-lobby/', '').split('/');
-    const gameType = routeParts[0] || 'loteria';
+    const gameType = routeParts[0] || '';
     const gameCode = routeParts[1] || '';
     const roomId = url.searchParams.get('roomId') || '';
     const userId = url.searchParams.get('userId') || '';
@@ -164,7 +181,7 @@ function App() {
       onOpenLoteria={() => goToLobby('loteria')}
       onOpenCoLearning={() => goToLobby('co-learning')}
       onOpenJoinCode={goToJoinCode}
-      socket = {socket}
+      socket={socket}
     />
   );
 }

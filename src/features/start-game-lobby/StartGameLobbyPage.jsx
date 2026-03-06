@@ -1,88 +1,34 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  createLobby,
-  fetchLobbyState,
-  startLobbyGame,
-} from './services';
+import { useMemo, useState } from 'react';
+import { startLobbyGame } from './services';
+import useStore from '../../store/globalStore';
 
-const GAME_SETTINGS = {
-  loteria: {
-    title: 'Loteria',
-    maxPlayers: 8,
-  },
-  'co-learning': {
-    title: 'Co-learning Game',
-    maxPlayers: 2,
-  },
+const GAME_TYPE_MAP = {
+  lot: 'loteria',
+  cl: 'co-learning',
 };
 
-function StartGameLobbyPage({ gameType, onBackHome, onEnterGame }) {
-  const settings = GAME_SETTINGS[gameType] || GAME_SETTINGS.loteria;
+function StartGameLobbyPage({ onBackHome, onEnterGame }) {
+  const gameData = useStore((s) => s.gameData);
 
-  const [roomName, setRoomName] = useState(`${settings.title} Room`);
-  const [roomId, setRoomId] = useState('');
-  const [gameCode, setGameCode] = useState('-----');
-  const [players, setPlayers] = useState([{ userId: 'host_local', displayName: 'You (Host)' }]);
-  const [status, setStatus] = useState('loading');
-  const [startState, setStartState] = useState('idle');
-  const [usingFallback, setUsingFallback] = useState(false);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadLobby = async () => {
-      setStatus('loading');
-      try {
-        const lobby = await createLobby(gameType);
-        if (!isMounted) return;
-
-        setRoomId(lobby.roomId);
-        setGameCode(lobby.gameCode);
-        setPlayers(lobby.players);
-        setUsingFallback(Boolean(lobby.usingFallback));
-        setStatus('ready');
-      } catch (_error) {
-        if (!isMounted) return;
-        setStatus('error');
-      }
-    };
-
-    loadLobby();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [gameType]);
-
-  useEffect(() => {
-    if (!roomId) return undefined;
-
-    const pollLobby = async () => {
-      try {
-        const latest = await fetchLobbyState(gameType, roomId);
-        setPlayers((currentPlayers) =>
-          latest.players && latest.players.length > 0 ? latest.players : currentPlayers,
-        );
-      } catch (_error) {
-        // Polling is best-effort while backend endpoints are under construction.
-      }
-    };
-
-    const intervalId = window.setInterval(pollLobby, 5000);
-    return () => window.clearInterval(intervalId);
-  }, [gameType, roomId]);
-
-  const playerCount = players.length;
+  const gameType = GAME_TYPE_MAP[gameData?.type] ?? 'loteria';
+  const roomId = gameData?.roomID ?? '';
+  const gameCode = String(gameData?.code ?? '-----');
+  const maxPlayers = gameData?.max ?? (gameType === 'loteria' ? 8 : 2);
+  const users = gameData?.users ?? [];
+  const playerCount = users.length;
   const hasEnoughPlayers = playerCount > 1;
+
+  const [roomName, setRoomName] = useState(`${gameType} Room`);
+  const [startState, setStartState] = useState('idle');
 
   const startButtonText = useMemo(() => {
     if (startState === 'loading') return 'Starting game...';
     if (!hasEnoughPlayers) {
-      return `Waiting for more players... (${playerCount}/${settings.maxPlayers})`;
+      return `Waiting for more players... (${playerCount}/${maxPlayers})`;
     }
 
-    return `Start Game (${playerCount}/${settings.maxPlayers})`;
-  }, [hasEnoughPlayers, playerCount, settings.maxPlayers, startState]);
+    return `Start Game (${playerCount}/${maxPlayers})`;
+  }, [hasEnoughPlayers, playerCount, maxPlayers, startState]);
 
   const onStartGame = async () => {
     if (!hasEnoughPlayers || startState === 'loading') return;
@@ -91,24 +37,36 @@ function StartGameLobbyPage({ gameType, onBackHome, onEnterGame }) {
     try {
       await startLobbyGame(gameType, roomId);
       setStartState('success');
-      window.setTimeout(() => {
-        onEnterGame({
-          gameType,
-          roomId,
-          role: 'host',
-          userId: 'host_local',
-        });
-      }, 700);
+      if (onEnterGame) {
+        window.setTimeout(() => {
+          onEnterGame({
+            gameType,
+            roomId,
+            role: 'host',
+            userId: 'host_local',
+          });
+        }, 700);
+      }
     } catch (_error) {
       setStartState('error');
     }
   };
 
+  if (!gameData) {
+    return (
+      <main className="app">
+        <section className="card lobby-card">
+          <p>Loading lobby...</p>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="app">
       <section className="card lobby-card">
         <h1>Start_Game_Lobby</h1>
-        <p className="lobby-game-type">{settings.title}</p>
+        <p className="lobby-game-type">{gameType}</p>
 
         <div className="game-room-input">
           <label htmlFor="game-room">Game Room</label>
@@ -127,10 +85,10 @@ function StartGameLobbyPage({ gameType, onBackHome, onEnterGame }) {
         </div>
 
         <section className="players-card">
-          <h2>Players ({playerCount}/{settings.maxPlayers})</h2>
+          <h2>Players ({playerCount}/{maxPlayers})</h2>
           <ul>
-            {players.map((player) => (
-              <li key={player.userId}>{player.displayName}</li>
+            {users.map((userId) => (
+              <li key={userId}>{userId}</li>
             ))}
           </ul>
         </section>
@@ -139,7 +97,7 @@ function StartGameLobbyPage({ gameType, onBackHome, onEnterGame }) {
           type="button"
           className={`button lobby-start-button ${hasEnoughPlayers ? 'active' : 'inactive'}`}
           onClick={onStartGame}
-          disabled={!hasEnoughPlayers || startState === 'loading' || status !== 'ready'}
+          disabled={!hasEnoughPlayers || startState === 'loading'}
         >
           {startButtonText}
         </button>
@@ -149,11 +107,6 @@ function StartGameLobbyPage({ gameType, onBackHome, onEnterGame }) {
         )}
         {startState === 'error' && (
           <p className="lobby-feedback error">Could not start the game yet. Try again.</p>
-        )}
-        {usingFallback && (
-          <p className="lobby-feedback error">
-            Could not create lobby from API. Using local placeholder lobby.
-          </p>
         )}
 
         <button type="button" className="button" onClick={onBackHome}>

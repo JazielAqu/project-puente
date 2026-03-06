@@ -10,7 +10,7 @@ function CreateGameButton(props) {
         //connect to server and create game
         socket.connect()
         // PLEASE ONLY DO IT ONCE PLS
-        socket.emit('reqCreate')
+        socket.emit('reqCreate', props.gameType)
 
         // open loteria gamelobby
         props.onOpenGame()

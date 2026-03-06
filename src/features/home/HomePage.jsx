@@ -22,6 +22,7 @@ function HomePage({
             title = "Loteria"
             subtitle = "Start a multiplayer loteria game."
             onOpenGame = {onOpenLoteria} 
+            gameType = 'lot'
           />
 
           <CreateGameButton 
@@ -29,6 +30,7 @@ function HomePage({
             title = "Co-learning Game"
             subtitle = "Start a co-learning game room."
             onOpenGame = {onOpenCoLearning} 
+            gameType = 'cl'
           />
 
           <JoinGameButton 
