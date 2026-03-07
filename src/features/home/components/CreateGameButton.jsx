@@ -1,11 +1,12 @@
 // button module for the home screen buttons
 // creates game and directs to page
 // or if join
+import GameCard from './GameCard.jsx'
 
 function CreateGameButton(props) {
     let socket = props.socket
     // handle click
-    function handleClick() {
+    function handleStart() {
 
         //connect to server and create game
         socket.connect()
@@ -16,12 +17,7 @@ function CreateGameButton(props) {
         props.onOpenGame()
     }
 
-    return(
-        <button type="button" className="feature-card" onClick={handleClick}>
-            <h2>{props.title}</h2>
-            <p>{props.subtitle}</p>
-        </button>
-    )
+    return <GameCard icon={props.icon} title={props.title} description={props.subtitle} onStart={handleStart} onJoin={props.onJoin}/>
 }
 
 export default CreateGameButton
