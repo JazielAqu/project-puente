@@ -4,10 +4,15 @@ import { getLobbyByRoomId } from './localLobbyStore';
 import useStore from '../../store/globalStore';
 import { socket } from '../../App';
 
-const GAME_TYPE_MAP = {
-  lot: 'loteria',
-  cl: 'co-learning',
-};
+function normalizeGameType(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (!normalized) return '';
+  if (normalized === 'lot' || normalized === 'loteria') return 'loteria';
+  if (normalized === 'cl' || normalized === 'co-learning' || normalized === 'co_learning' || normalized === 'colearning') {
+    return 'co-learning';
+  }
+  return '';
+}
 
 function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }) {
   const gameData = useStore((s) => s.gameData);
@@ -16,8 +21,8 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
   const [localFallbackReady, setLocalFallbackReady] = useState(false);
 
   const gameType = routeGameType ?? 'loteria';
-  const gameDataType = GAME_TYPE_MAP[gameData?.type];
-  const hasMatchingGameData = gameDataType === gameType;
+  const gameDataType = normalizeGameType(gameData?.type);
+  const hasMatchingGameData = Boolean(gameData) && (!gameDataType || gameDataType === gameType);
   const roomId = hasMatchingGameData ? gameData?.roomID ?? '' : '';
   const gameCode = String(hasMatchingGameData ? gameData?.code ?? '-----' : '-----');
   const maxPlayers = hasMatchingGameData
@@ -29,6 +34,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
   const playerCount = users.length;
   const hasEnoughPlayers = playerCount > 1;
   const canStart = hasEnoughPlayers || Boolean(hasMatchingGameData && gameData?.localMode);
+  const useLocalLobbySync = Boolean(hasMatchingGameData && gameData?.localMode);
 
   const [roomName, setRoomName] = useState(`${gameType} Room`);
   const [startState, setStartState] = useState('idle');
@@ -47,7 +53,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
   }, [hasMatchingGameData]);
 
   useEffect(() => {
-    if (!roomId) return undefined;
+    if (!roomId || !useLocalLobbySync) return undefined;
 
     const syncFromLocalLobby = () => {
       const localLobby = getLobbyByRoomId(roomId);
@@ -81,7 +87,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
       window.clearInterval(intervalId);
       window.removeEventListener('storage', syncFromLocalLobby);
     };
-  }, [gameData, gameType, hasMatchingGameData, roomId, setGameData]);
+  }, [gameData, gameType, hasMatchingGameData, roomId, setGameData, useLocalLobbySync]);
 
   const startButtonText = useMemo(() => {
     if (startState === 'loading') return 'Starting game...';
