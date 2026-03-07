@@ -14,20 +14,26 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
 
   const [localFallbackReady, setLocalFallbackReady] = useState(false);
 
-  const gameType = GAME_TYPE_MAP[gameData?.type] ?? routeGameType ?? 'loteria';
-  const roomId = gameData?.roomID ?? '';
-  const gameCode = String(gameData?.code ?? '-----');
-  const maxPlayers = gameData?.max ?? (gameType === 'loteria' ? 8 : 2);
-  const users = gameData?.users ?? [];
+  const gameType = routeGameType ?? 'loteria';
+  const gameDataType = GAME_TYPE_MAP[gameData?.type];
+  const hasMatchingGameData = gameDataType === gameType;
+  const roomId = hasMatchingGameData ? gameData?.roomID ?? '' : '';
+  const gameCode = String(hasMatchingGameData ? gameData?.code ?? '-----' : '-----');
+  const maxPlayers = hasMatchingGameData
+    ? gameData?.max ?? (gameType === 'loteria' ? 8 : 2)
+    : gameType === 'loteria'
+      ? 8
+      : 2;
+  const users = hasMatchingGameData ? gameData?.users ?? [] : [];
   const playerCount = users.length;
   const hasEnoughPlayers = playerCount > 1;
-  const canStart = hasEnoughPlayers || Boolean(gameData?.localMode);
+  const canStart = hasEnoughPlayers || Boolean(hasMatchingGameData && gameData?.localMode);
 
   const [roomName, setRoomName] = useState(`${gameType} Room`);
   const [startState, setStartState] = useState('idle');
 
   useEffect(() => {
-    if (gameData) {
+    if (hasMatchingGameData) {
       setLocalFallbackReady(false);
       return undefined;
     }
@@ -37,7 +43,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
     }, 5000);
 
     return () => window.clearTimeout(timer);
-  }, [gameData]);
+  }, [hasMatchingGameData]);
 
   useEffect(() => {
     if (!roomId) return undefined;
@@ -49,12 +55,13 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
       const nextUsers = (localLobby.players || []).map((player) => player.displayName);
       const currentUsers = Array.isArray(gameData?.users) ? gameData.users : [];
       const usersChanged = nextUsers.join('|') !== currentUsers.join('|');
-      const statusChanged = (localLobby.status || 'waiting') !== (gameData?.status || 'waiting');
+      const statusChanged =
+        (localLobby.status || 'waiting') !== ((hasMatchingGameData && gameData?.status) || 'waiting');
 
-      if (!usersChanged && !statusChanged && gameData?.localMode) return;
+      if (!usersChanged && !statusChanged && hasMatchingGameData && gameData?.localMode) return;
 
       setGameData({
-        ...gameData,
+        ...(hasMatchingGameData ? gameData : {}),
         type: gameType === 'loteria' ? 'lot' : 'cl',
         roomID: localLobby.roomId,
         code: localLobby.gameCode,
@@ -73,7 +80,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
       window.clearInterval(intervalId);
       window.removeEventListener('storage', syncFromLocalLobby);
     };
-  }, [gameData, gameType, roomId, setGameData]);
+  }, [gameData, gameType, hasMatchingGameData, roomId, setGameData]);
 
   const startButtonText = useMemo(() => {
     if (startState === 'loading') return 'Starting game...';
@@ -121,7 +128,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
   };
 
   const onEnableLocalStart = () => {
-    if (!gameData) return;
+    if (!hasMatchingGameData || !gameData) return;
 
     setGameData({
       ...gameData,
@@ -129,7 +136,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
     });
   };
 
-  if (!gameData) {
+  if (!hasMatchingGameData) {
     return (
       <main className="app">
         <section className="card lobby-card">

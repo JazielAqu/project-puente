@@ -35,6 +35,20 @@ loteriaRoutes.post('/lobbies/:lobbyId/start', (req, res) => {
   });
 });
 
+loteriaRoutes.post('/games/:gameId/call-card', (req, res) => {
+  const { gameId } = req.params;
+  const { userId, cardId, drawIndex } = req.body || {};
+
+  res.status(200).json({
+    gameId,
+    calledBy: userId || 'u_9',
+    cardId: cardId || 'card_17',
+    drawIndex: typeof drawIndex === 'number' ? drawIndex : 0,
+    accepted: true,
+    updatedAt: new Date().toISOString(),
+  });
+});
+
 loteriaRoutes.post('/games/:gameId/marks', (req, res) => {
   const { gameId } = req.params;
 

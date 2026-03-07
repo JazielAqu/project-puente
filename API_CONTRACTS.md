@@ -224,7 +224,32 @@ Owner: Loteria team
 }
 ```
 
-### 4) Mark Card Cell
+### 4) Call Next Card
+- `POST /api/loteria/games/:gameId/call-card`
+- Request:
+
+```json
+{
+  "userId": "u_9",
+  "cardId": "card_17",
+  "drawIndex": 5
+}
+```
+
+- 200 response:
+
+```json
+{
+  "gameId": "game_55",
+  "calledBy": "u_9",
+  "cardId": "card_17",
+  "drawIndex": 5,
+  "accepted": true,
+  "updatedAt": "2026-02-28T21:37:00Z"
+}
+```
+
+### 5) Mark Card Cell
 - `POST /api/loteria/games/:gameId/marks`
 - Request:
 
@@ -247,7 +272,7 @@ Owner: Loteria team
 }
 ```
 
-### 5) Declare Win
+### 6) Declare Win
 - `POST /api/loteria/games/:gameId/declare-win`
 - Request:
 
