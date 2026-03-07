@@ -50,24 +50,22 @@ async function request(url, options = {}) {
 }
 
 export async function createLobby(gameType) {
-  // passed gameData from global useStore
+  const maxPlayers = gameType === 'loteria' ? 8 : 2;
+  const endpoint =
+    gameType === 'loteria'
+      ? `${PUBLIC_API_URL}/api/loteria/lobbies`
+      : `${PUBLIC_API_URL}/api/co-learning/sessions`;
 
-  // const maxPlayers = gameType === 'loteria' ? 8 : 2;
-  // const endpoint =
-  //   gameType === 'loteria'
-  //     ? `${PUBLIC_API_URL}/api/loteria/lobbies`
-  //     : `${PUBLIC_API_URL}/api/co-learning/sessions`;
-
-  // const payload =
-  //   gameType === 'loteria'
-  //     ? { hostUserId: HOST_PLAYER.userId, maxPlayers }
-  //     : { language: 'es', topic: 'Family Game Night', difficulty: 'beginner' };
+  const payload =
+    gameType === 'loteria'
+      ? { hostUserId: HOST_PLAYER.userId, maxPlayers }
+      : { language: 'es', topic: 'Family Game Night', difficulty: 'beginner' };
 
   try {
-    // const data = await request(endpoint, {
-    //   method: 'POST',
-    //   body: JSON.stringify(payload),
-    // });
+    const data = await request(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
 
     const roomId = extractRoomId(data, gameType);
 
@@ -138,12 +136,26 @@ export async function startLobbyGame(gameType, roomId) {
   }
 
   if (gameType === 'loteria') {
-    const result = await request(`${PUBLIC_API_URL}/api/loteria/lobbies/${roomId}/start`, {
-      method: 'POST',
-      body: JSON.stringify({ requestedBy: HOST_PLAYER.userId }),
-    });
-    markLobbyStarted(roomId);
-    return result;
+    try {
+      const result = await request(`${PUBLIC_API_URL}/api/loteria/lobbies/${roomId}/start`, {
+        method: 'POST',
+        body: JSON.stringify({ requestedBy: HOST_PLAYER.userId }),
+      });
+      markLobbyStarted(roomId);
+      return {
+        ...result,
+        usingFallback: false,
+      };
+    } catch (_error) {
+      markLobbyStarted(roomId);
+      return {
+        gameId: `game_${roomId}`,
+        lobbyId: roomId,
+        status: 'active',
+        startedAt: new Date().toISOString(),
+        usingFallback: true,
+      };
+    }
   }
 
   // Placeholder for future backend endpoint when co-learning lobby start is available.

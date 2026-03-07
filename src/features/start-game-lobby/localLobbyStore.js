@@ -90,3 +90,36 @@ export function markLobbyStarted(roomId) {
     startedAt: new Date().toISOString(),
   });
 }
+
+export function removePlayerFromLobby(roomId, playerLookup) {
+  const lobby = getLobbyByRoomId(roomId);
+  if (!lobby) return null;
+
+  const normalizedUserId = String(playerLookup?.userId || '').trim().toLowerCase();
+  const normalizedDisplayName = String(playerLookup?.displayName || '').trim().toLowerCase();
+
+  if (!normalizedUserId && !normalizedDisplayName) {
+    return lobby;
+  }
+
+  const nextPlayers = (lobby.players || []).filter((player) => {
+    const playerUserId = String(player?.userId || '').trim().toLowerCase();
+    const playerDisplayName = String(player?.displayName || '').trim().toLowerCase();
+    if (normalizedUserId && playerUserId === normalizedUserId) return false;
+    if (normalizedDisplayName && playerDisplayName === normalizedDisplayName) return false;
+    return true;
+  });
+
+  return saveLobby({ ...lobby, players: nextPlayers });
+}
+
+export function removeLobby(roomId) {
+  if (!roomId) return false;
+
+  const lobbies = readLobbies();
+  const nextLobbies = lobbies.filter((lobby) => lobby.roomId !== roomId);
+  if (nextLobbies.length === lobbies.length) return false;
+
+  writeLobbies(nextLobbies);
+  return true;
+}

@@ -18,7 +18,14 @@ const useStore = create(
                     },
                     false,
                     'setGameData'
-                )
+                ),
+                clearGameData: () => set(
+                    (draft) => {
+                        draft.gameData = undefined
+                    },
+                    false,
+                    'clearGameData'
+                ),
 }))))
 
 export default useStore

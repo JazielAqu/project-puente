@@ -7,10 +7,11 @@ import CoLearningPage from './features/co-learning/CoLearningPage';
 import StartGameLobbyPage from './features/start-game-lobby/StartGameLobbyPage';
 import JoinGameCodePage from './features/join-game-code/JoinGameCodePage';
 import JoinedGameLobbyPage from './features/join-game-code/JoinedGameLobbyPage';
+import { removeLobby, removePlayerFromLobby } from './features/start-game-lobby/localLobbyStore';
 import useStore from './store/globalStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-export const socket = io('https://puente-socket-backend.onrender.com/', {
+export const socket = io('https://puente-socket-backend.onrender.com', {
   autoConnect: false,
 });
 
@@ -34,6 +35,7 @@ function App() {
   // global game data
   const gameData = useStore((s) => s.gameData);
   const setGameData = useStore((s) => s.setGameData);
+  const clearGameData = useStore((s) => s.clearGameData);
 
   useEffect(() => {
     const loadHello = async () => {
@@ -83,13 +85,37 @@ function App() {
   }, []);
 
   const goHome = () => {
+    const currentUrl = new URL(window.location.href);
+    const pathname = currentUrl.pathname || '/';
+    const roomId = currentUrl.searchParams.get('roomId') || gameData?.roomID || '';
+    const userId = currentUrl.searchParams.get('userId') || '';
+    const role = currentUrl.searchParams.get('role') || '';
+    const leavingHostLobby = pathname.startsWith('/start-game-lobby/');
+    const leavingParticipantLobby = pathname.startsWith('/join-game-lobby/');
+
+    if (roomId) {
+      if (leavingHostLobby || role === 'host' || userId === 'host_local') {
+        removeLobby(roomId);
+      } else if (leavingParticipantLobby || role === 'participant' || userId) {
+        removePlayerFromLobby(roomId, {
+          userId,
+          displayName: userId,
+        });
+      }
+    }
+
     if (gameData !== null) {
       socket.emit('exitRoom', gameData.code);
     }
+
+    clearGameData();
     navigate('/', setPath);
   };
 
-  const goToLobby = (gameType) => navigate(`/start-game-lobby/${gameType}`, setPath);
+  const goToLobby = (gameType) => {
+    clearGameData();
+    navigate(`/start-game-lobby/${gameType}`, setPath);
+  };
   const goToJoinCode = () => navigate('/join-game-code', setPath);
 
   const goToGameScreen = (input) => {
@@ -137,7 +163,15 @@ function App() {
   }
 
   if (path === '/loteria') {
-    return <LoteriaPage onBackHome={goHome} />;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      <LoteriaPage
+        roomId={params.get('roomId') || ''}
+        role={params.get('role') || 'host'}
+        userId={params.get('userId') || ''}
+        onBackHome={goHome}
+      />
+    );
   }
 
   if (path.startsWith('/start-game-lobby/')) {
