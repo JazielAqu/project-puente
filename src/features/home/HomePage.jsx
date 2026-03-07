@@ -9,10 +9,11 @@ function HomePage({
 }) {
   return (
     <main className="app">
-      <section className="card">
-        <h1>Puente</h1>
-        <p>Choose a feature to start building.</p>
-
+      <section className="hero-section">
+        <h1>Welcome to Puente</h1>
+        <h3>An English language learning website for families</h3>
+      </section>
+      <section>
         <div className="feature-grid">
           <button type="button" className="feature-card" onClick={onOpenLoteria}>
             <h2>Loteria</h2>
