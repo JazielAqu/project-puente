@@ -18,6 +18,7 @@ import { PUBLIC_API_URL } from '../../config/api';
 
 const LOTERIA_STORE_KEY = 'puente:loteria-games';
 const BOARD_SIZE = 4;
+const LOTERIA_BACKEND_AUTH = import.meta.env.VITE_LOTERIA_BACKEND_AUTH === 'true';
 
 const WIN_MASKS = [
   [0, 1, 2, 3],
@@ -209,32 +210,62 @@ export function getLoteriaView({ roomId, userId }) {
   };
 }
 
-export function drawNextLoteriaCard({ roomId }) {
-  const key = roomId || 'loteria-local-room';
-  const game = getOrCreateLoteriaGame({ roomId: key });
-
+function buildNextDrawState(game) {
   if (game.status !== 'active') return game;
 
   const nextIndex = game.calledCardIds.length;
   const nextCardId = game.deckCardIds[nextIndex];
 
   if (!nextCardId) {
-    return saveGame(key, {
+    return {
       ...game,
       status: 'completed',
       currentCardId: null,
-    });
+    };
   }
 
   if (game.calledCardIds.includes(nextCardId)) {
     return game;
   }
 
-  return saveGame(key, {
+  return {
     ...game,
     currentCardId: nextCardId,
     calledCardIds: [...game.calledCardIds, nextCardId],
-  });
+  };
+}
+
+export async function drawNextLoteriaCard({ gameId, roomId, userId }) {
+  const key = roomId || 'loteria-local-room';
+  const game = getOrCreateLoteriaGame({ roomId: key });
+  const nextGame = buildNextDrawState(game);
+  const shouldSyncCall = Boolean(nextGame.currentCardId && nextGame.status === 'active');
+
+  if (!shouldSyncCall) {
+    return saveGame(key, nextGame);
+  }
+
+  const payload = {
+    userId: userId || 'host_local',
+    cardId: nextGame.currentCardId,
+    drawIndex: nextGame.calledCardIds.length - 1,
+  };
+
+  if (LOTERIA_BACKEND_AUTH) {
+    await postJson(`/api/loteria/games/${encodeURIComponent(gameId || game.gameId)}/call-card`, payload);
+    return saveGame(key, nextGame);
+  }
+
+  // Local-first mode: keep scaffold responsive even if backend is still stubbed/offline.
+  const savedGame = saveGame(key, nextGame);
+
+  try {
+    await postJson(`/api/loteria/games/${encodeURIComponent(gameId || game.gameId)}/call-card`, payload);
+  } catch (_error) {
+    // Intentionally ignored in local-first mode.
+  }
+
+  return savedGame;
 }
 
 export async function markLoteriaCell({ gameId, roomId, userId, cellIndex }) {

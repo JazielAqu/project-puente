@@ -36,12 +36,25 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
     setGameView(getLoteriaView({ roomId: effectiveRoomId, userId: effectiveUserId }));
   };
 
-  const onDrawNext = () => {
-    if (currentRole !== 'host') return;
+  const onDrawNext = async () => {
+    if (currentRole !== 'host' || actionState === 'loading') return;
 
-    drawNextLoteriaCard({ roomId: effectiveRoomId });
-    refreshView();
-    setFeedback('Drew the next loteria card.');
+    setActionState('loading');
+    setFeedback('');
+
+    try {
+      await drawNextLoteriaCard({
+        gameId: gameView.gameId,
+        roomId: effectiveRoomId,
+        userId: effectiveUserId,
+      });
+      refreshView();
+      setActionState('idle');
+      setFeedback('Drew the next loteria card.');
+    } catch (error) {
+      setActionState('error');
+      setFeedback(error.message || 'Could not draw next card.');
+    }
   };
 
   const onMarkCell = async (cellIndex) => {
@@ -119,7 +132,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
             type="button"
             className={`button loteria-call-button ${currentRole === 'host' ? 'active' : 'inactive'}`}
             onClick={onDrawNext}
-            disabled={currentRole !== 'host' || gameView.status !== 'active'}
+            disabled={currentRole !== 'host' || gameView.status !== 'active' || actionState === 'loading'}
           >
             {currentRole === 'host' ? 'Call Next Card' : 'Host controls card calling'}
           </button>
