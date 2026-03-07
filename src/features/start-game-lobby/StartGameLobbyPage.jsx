@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { startLobbyGame } from './services';
 import useStore from '../../store/globalStore';
+import { socket } from '../../App';
 
 const GAME_TYPE_MAP = {
   lot: 'loteria',
@@ -35,6 +36,10 @@ function StartGameLobbyPage({ onBackHome, onEnterGame }) {
 
     setStartState('loading');
     try {
+      // send startGame request
+      console.log('sending start game call')
+      socket.emit('startGame', gameData.code)
+
       await startLobbyGame(gameType, roomId);
       setStartState('success');
       if (onEnterGame) {
