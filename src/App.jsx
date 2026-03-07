@@ -15,6 +15,10 @@ export const socket = io('https://puente-socket-backend.onrender.com', {
   autoConnect: false,
 });
 
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 function getPath() {
   return window.location.pathname || '/';
 }
@@ -65,7 +69,11 @@ function App() {
 
     socket.on('roomUpdate', (data) => {
       console.log('Server sent updated gameInfo: ', data);
-      setGameData(data);
+      const current = useStore.getState().gameData;
+      setGameData({
+        ...(isObject(current) ? current : {}),
+        ...(isObject(data) ? data : {}),
+      });
     });
 
     loadHello();
@@ -104,7 +112,7 @@ function App() {
       }
     }
 
-    if (gameData !== null) {
+    if (gameData && gameData.code) {
       socket.emit('exitRoom', gameData.code);
     }
 

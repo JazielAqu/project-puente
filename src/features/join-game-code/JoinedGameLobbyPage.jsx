@@ -33,11 +33,12 @@ function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode,
   const players = normalizePlayers(gameData?.users ?? []);
   const playerCount = players.length;
   const lobbyStatus = gameData?.status ?? 'waiting';
+  const useLocalLobbySync = Boolean(gameData?.localMode);
 
   const [transitionState, setTransitionState] = useState('idle');
 
   useEffect(() => {
-    if (!resolvedRoomId) return undefined;
+    if (!resolvedRoomId || !useLocalLobbySync) return undefined;
 
     const syncFromLocalLobby = () => {
       const localLobby = getLobbyByRoomId(resolvedRoomId);
@@ -70,7 +71,7 @@ function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode,
       window.clearInterval(intervalId);
       window.removeEventListener('storage', syncFromLocalLobby);
     };
-  }, [gameData, gameType, resolvedRoomId, setGameData]);
+  }, [gameData, gameType, resolvedRoomId, setGameData, useLocalLobbySync]);
 
   useEffect(() => {
     if (lobbyStatus === 'active' && transitionState === 'idle') {

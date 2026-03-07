@@ -5,6 +5,11 @@ import useStore from '../../store/globalStore';
 // incase server takes too long to respond,
 // has timeout timer
 const JOIN_TIMEOUT_MS = 8000;
+const AUTO_LOCAL_JOIN_FALLBACK = import.meta.env.VITE_AUTO_LOCAL_JOIN_FALLBACK === 'true';
+
+function normalizeCode(value) {
+  return String(value || '').replace(/\D/g, '').slice(0, 5);
+}
 
 function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
   const gameData = useStore((s) => s.gameData);
@@ -28,6 +33,12 @@ function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
       setSubmitState('error');
       setError('Game code not found or lobby is full. Please try again.');
       waitingForResponse.current = false;
+      return;
+    }
+
+    const expectedCode = normalizeCode(gameCode);
+    const responseCode = normalizeCode(gameData?.code);
+    if (!responseCode || responseCode !== expectedCode) {
       return;
     }
 
@@ -72,6 +83,14 @@ function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
     // timeout in case the socket never responds (may become overloaded @ technigala?) (hope it never happens tho)
     timeoutIdRef.current = window.setTimeout(() => {
       if (!waitingForResponse.current) return;
+
+      if (!AUTO_LOCAL_JOIN_FALLBACK) {
+        waitingForResponse.current = false;
+        setSubmitState('error');
+        setError('No server response yet. Please try joining again.');
+        return;
+      }
+
       try {
         const localLobby = joinLobbyWithCodeLocal({ gameCode, displayName });
         waitingForResponse.current = false;
