@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { joinLobbyWithCode } from './services';
+import { joinLobbyWithCode, joinLobbyWithCodeLocal } from './services';
 import useStore from '../../store/globalStore';
 
 // incase server takes too long to respond,
@@ -7,7 +7,8 @@ import useStore from '../../store/globalStore';
 const JOIN_TIMEOUT_MS = 8000;
 
 function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
-  const gameData = useStore(s => s.gameData)
+  const gameData = useStore((s) => s.gameData);
+  const setGameData = useStore((s) => s.setGameData);
 
   const [gameCode, setGameCode] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -16,6 +17,7 @@ function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
 
   // track if we are waiting for server response
   const waitingForResponse = useRef(false);
+  const timeoutIdRef = useRef(null);
 
   useEffect(() => {
     if (!waitingForResponse.current) return;
@@ -31,9 +33,24 @@ function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
 
     // join was accepted => navigate to the lobby.
     waitingForResponse.current = false;
+    if (timeoutIdRef.current) {
+      window.clearTimeout(timeoutIdRef.current);
+      timeoutIdRef.current = null;
+    }
     setSubmitState('idle');
-    onJoinSuccess();
-  }, [gameData, onJoinSuccess]);
+    onJoinSuccess({
+      gameType: gameData?.type === 'cl' ? 'co-learning' : 'loteria',
+      gameCode: String(gameData?.code ?? gameCode),
+      roomId: gameData?.roomID || '',
+      joinedUserId: displayName.trim() || 'participant_local',
+    });
+  }, [displayName, gameCode, gameData, onJoinSuccess]);
+
+  useEffect(() => () => {
+    if (timeoutIdRef.current) {
+      window.clearTimeout(timeoutIdRef.current);
+    }
+  }, []);
 
   const onSubmit = (event) => {
     event.preventDefault();
@@ -50,16 +67,32 @@ function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
     // toggle waitResponse to let us know we are waiting for
     // gameData to update
     setSubmitState('loading');
-    waitingForResponse.current = true
+    waitingForResponse.current = true;
 
     // timeout in case the socket never responds (may become overloaded @ technigala?) (hope it never happens tho)
-    setTimeout(() => {
+    timeoutIdRef.current = window.setTimeout(() => {
       if (!waitingForResponse.current) return;
-      waitingForResponse.current = false;
-      setSubmitState('error');
-      setError('No response from server. Check your connection and try again.');
+      try {
+        const localLobby = joinLobbyWithCodeLocal({ gameCode, displayName });
+        waitingForResponse.current = false;
+        setSubmitState('idle');
+        setGameData({
+          type: localLobby.gameType === 'co-learning' ? 'cl' : 'lot',
+          roomID: localLobby.roomId,
+          code: localLobby.gameCode,
+          max: localLobby.maxPlayers,
+          users: localLobby.players.map((player) => player.displayName),
+          status: localLobby.status,
+          localMode: true,
+        });
+        onJoinSuccess(localLobby);
+        return;
+      } catch (_error) {
+        waitingForResponse.current = false;
+        setSubmitState('error');
+        setError('No server response and no matching local lobby found for this code.');
+      }
     }, JOIN_TIMEOUT_MS);
-
   };
 
   return (

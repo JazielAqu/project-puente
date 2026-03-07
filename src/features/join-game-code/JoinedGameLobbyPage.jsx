@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { getLobbyByRoomId } from '../start-game-lobby/localLobbyStore';
 import useStore from '../../store/globalStore';
 
 const GAME_TYPE_MAP = {
@@ -23,6 +24,7 @@ function normalizePlayers(users) {
 
 function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode, roomId, userId, onBackHome, onEnterGame }) {
   const gameData = useStore((s) => s.gameData);
+  const setGameData = useStore((s) => s.setGameData);
 
   const gameType = GAME_TYPE_MAP[gameData?.type] || routeGameType || 'loteria';
   const gameCode = String(gameData?.code ?? routeGameCode ?? '-----');
@@ -33,6 +35,42 @@ function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode,
   const lobbyStatus = gameData?.status ?? 'waiting';
 
   const [transitionState, setTransitionState] = useState('idle');
+
+  useEffect(() => {
+    if (!resolvedRoomId) return undefined;
+
+    const syncFromLocalLobby = () => {
+      const localLobby = getLobbyByRoomId(resolvedRoomId);
+      if (!localLobby) return;
+
+      const nextUsers = (localLobby.players || []).map((player) => player.displayName);
+      const currentUsers = Array.isArray(gameData?.users) ? gameData.users : [];
+      const usersChanged = nextUsers.join('|') !== currentUsers.join('|');
+      const statusChanged = (localLobby.status || 'waiting') !== (gameData?.status || 'waiting');
+
+      if (!usersChanged && !statusChanged && gameData?.localMode) return;
+
+      setGameData({
+        ...gameData,
+        type: gameType === 'loteria' ? 'lot' : 'cl',
+        roomID: localLobby.roomId,
+        code: localLobby.gameCode,
+        max: localLobby.maxPlayers,
+        users: nextUsers,
+        status: localLobby.status || 'waiting',
+        localMode: true,
+      });
+    };
+
+    syncFromLocalLobby();
+    const intervalId = window.setInterval(syncFromLocalLobby, 1000);
+    window.addEventListener('storage', syncFromLocalLobby);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('storage', syncFromLocalLobby);
+    };
+  }, [gameData, gameType, resolvedRoomId, setGameData]);
 
   useEffect(() => {
     if (lobbyStatus === 'active' && transitionState === 'idle') {
