@@ -137,7 +137,15 @@ function App() {
   }
 
   if (path === '/loteria') {
-    return <LoteriaPage onBackHome={goHome} />;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      <LoteriaPage
+        roomId={params.get('roomId') || ''}
+        role={params.get('role') || 'host'}
+        userId={params.get('userId') || ''}
+        onBackHome={goHome}
+      />
+    );
   }
 
   if (path.startsWith('/start-game-lobby/')) {
