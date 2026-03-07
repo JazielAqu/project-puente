@@ -1,4 +1,4 @@
-import CreateGameButton from './components/createGameButton.jsx';
+import CreateGameButton from './components/CreateGameButton.jsx';
 import colearningLogo from '../../assets/graphics/home-page/colearning_logo.png';
 import loteriaLogo from '../../assets/graphics/home-page/loteria_logo.png';
 import puenteLogo from '../../assets/graphics/home-page/puente_logo.png';
