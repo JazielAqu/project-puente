@@ -193,7 +193,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
           <h2>Players ({playerCount}/{maxPlayers})</h2>
           <ul>
             {users.map((userId) => (
-              <li key={userId}>{userId}</li>
+              <li key={userId.id}>{userId.name}</li>
             ))}
           </ul>
         </section>
