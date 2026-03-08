@@ -37,9 +37,10 @@ function App() {
   const [message, setMessage] = useState('');
 
   // global game data
-  const gameData = useStore((s) => s.gameData);
-  const setGameData = useStore((s) => s.setGameData);
-  const clearGameData = useStore((s) => s.clearGameData);
+  const gameData = useStore(s => s.gameData);
+  const setGameData = useStore(s => s.setGameData)
+  const cLSession = useStore(s => s.cLSession)
+  const setCLSession = useStore(s => s.setCLSession)
 
   useEffect(() => {
     const loadHello = async () => {
@@ -75,6 +76,10 @@ function App() {
         ...(isObject(data) ? data : {}),
       });
     });
+
+    socket.on('sessionUpdate', (data) => {
+      setCLSession(data)
+    })
 
     loadHello();
 
@@ -115,13 +120,14 @@ function App() {
     if (gameData && gameData.code) {
       socket.emit('exitRoom', gameData.code);
     }
-
-    clearGameData();
+    if (cLSession !== null) {
+      setCLSession(null)
+    }
     navigate('/', setPath);
   };
 
   const goToLobby = (gameType) => {
-    clearGameData();
+  
     navigate(`/start-game-lobby/${gameType}`, setPath);
   };
   const goToJoinCode = () => navigate('/join-game-code', setPath);

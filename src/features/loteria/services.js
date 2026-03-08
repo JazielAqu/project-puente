@@ -1,24 +1,10 @@
-import bedImg from '../../assets/graphics/loteria/bed.png';
-import fridgeImg from '../../assets/graphics/loteria/fridge.png';
-import keyImg from '../../assets/graphics/loteria/key.png';
-import lampImg from '../../assets/graphics/loteria/lamp.png';
-import markerImg from '../../assets/graphics/loteria/marker.png';
-import mirrorImg from '../../assets/graphics/loteria/mirror.png';
-import mugImg from '../../assets/graphics/loteria/mug.png';
-import pencilImg from '../../assets/graphics/loteria/pencil.png';
-import pillowImg from '../../assets/graphics/loteria/pillow.png';
-import plateImg from '../../assets/graphics/loteria/plate.png';
-import potImg from '../../assets/graphics/loteria/pot.png';
-import soapImg from '../../assets/graphics/loteria/soap.png';
-import tableImg from '../../assets/graphics/loteria/table.png';
-import televisionImg from '../../assets/graphics/loteria/television.png';
-import toiletImg from '../../assets/graphics/loteria/toilet.png';
-import walletImg from '../../assets/graphics/loteria/wallet.png';
 import { PUBLIC_API_URL } from '../../config/api';
 
 const LOTERIA_STORE_KEY = 'puente:loteria-games';
 const BOARD_SIZE = 4;
+const BOARD_CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
 const LOTERIA_BACKEND_AUTH = import.meta.env.VITE_LOTERIA_BACKEND_AUTH === 'true';
+const AUTO_DRAW_INTERVAL_MS = 4000;
 
 const WIN_MASKS = [
   [0, 1, 2, 3],
@@ -31,24 +17,28 @@ const WIN_MASKS = [
   [3, 7, 11, 15],
 ];
 
-const CARD_CATALOG = [
-  { cardId: 'bed', name: 'Bed', imageSrc: bedImg },
-  { cardId: 'fridge', name: 'Fridge', imageSrc: fridgeImg },
-  { cardId: 'key', name: 'Key', imageSrc: keyImg },
-  { cardId: 'lamp', name: 'Lamp', imageSrc: lampImg },
-  { cardId: 'marker', name: 'Marker', imageSrc: markerImg },
-  { cardId: 'mirror', name: 'Mirror', imageSrc: mirrorImg },
-  { cardId: 'mug', name: 'Mug', imageSrc: mugImg },
-  { cardId: 'pencil', name: 'Pencil', imageSrc: pencilImg },
-  { cardId: 'pillow', name: 'Pillow', imageSrc: pillowImg },
-  { cardId: 'plate', name: 'Plate', imageSrc: plateImg },
-  { cardId: 'pot', name: 'Pot', imageSrc: potImg },
-  { cardId: 'soap', name: 'Soap', imageSrc: soapImg },
-  { cardId: 'table', name: 'Table', imageSrc: tableImg },
-  { cardId: 'television', name: 'Television', imageSrc: televisionImg },
-  { cardId: 'toilet', name: 'Toilet', imageSrc: toiletImg },
-  { cardId: 'wallet', name: 'Wallet', imageSrc: walletImg },
-];
+const loteriaImageModules = import.meta.glob('../../assets/graphics/loteria/*.png', {
+  eager: true,
+  import: 'default',
+});
+
+function toTitleCase(value) {
+  return value
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+const CARD_CATALOG = Object.entries(loteriaImageModules)
+  .map(([path, imageSrc]) => {
+    const filename = path.split('/').pop() || '';
+    const cardId = filename.replace(/\.png$/i, '');
+    return {
+      cardId,
+      name: toTitleCase(cardId),
+      imageSrc,
+    };
+  })
+  .sort((first, second) => first.name.localeCompare(second.name));
 
 const CARD_BY_ID = CARD_CATALOG.reduce((acc, card) => {
   acc[card.cardId] = card;
@@ -84,18 +74,25 @@ function shuffledCardIds() {
   return ids;
 }
 
+function boardCardIdsFromDeck(deckCardIds) {
+  return deckCardIds.slice(0, BOARD_CELL_COUNT);
+}
+
 function createInitialGame({ roomId, userId }) {
   const playerId = userId || 'guest_local';
-  const boardCardIds = shuffledCardIds();
+  const deckCardIds = shuffledCardIds();
+  const boardCardIds = boardCardIdsFromDeck(deckCardIds);
 
   return {
     gameId: `game_${roomId || 'local'}`,
     roomId: roomId || 'loteria-local-room',
     status: 'active',
     boardSize: BOARD_SIZE,
-    deckCardIds: shuffledCardIds(),
+    deckCardIds,
     calledCardIds: [],
     currentCardId: null,
+    autoDrawPaused: false,
+    autoDrawIntervalMs: AUTO_DRAW_INTERVAL_MS,
     boardsByUser: {
       [playerId]: boardCardIds,
     },
@@ -122,12 +119,13 @@ function saveGame(roomId, game) {
 function ensureUserBoard(game, userId) {
   const playerId = userId || 'guest_local';
   if (game.boardsByUser[playerId]) return game;
+  const boardCardIds = boardCardIdsFromDeck(game.deckCardIds || shuffledCardIds());
 
   return {
     ...game,
     boardsByUser: {
       ...game.boardsByUser,
-      [playerId]: shuffledCardIds(),
+      [playerId]: boardCardIds,
     },
     marksByUser: {
       ...game.marksByUser,
@@ -192,6 +190,8 @@ export function getLoteriaView({ roomId, userId }) {
 
   return {
     ...game,
+    autoDrawPaused: Boolean(game.autoDrawPaused),
+    autoDrawIntervalMs: Number(game.autoDrawIntervalMs) || AUTO_DRAW_INTERVAL_MS,
     boardCells: buildBoardCells(boardCardIds),
     markedCellIndices,
     canDeclareWin: hasWinningPattern(markedCellIndices),
@@ -211,7 +211,7 @@ export function getLoteriaView({ roomId, userId }) {
 }
 
 function buildNextDrawState(game) {
-  if (game.status !== 'active') return game;
+  if (game.status !== 'active' || game.autoDrawPaused) return game;
 
   const nextIndex = game.calledCardIds.length;
   const nextCardId = game.deckCardIds[nextIndex];
@@ -266,6 +266,16 @@ export async function drawNextLoteriaCard({ gameId, roomId, userId }) {
   }
 
   return savedGame;
+}
+
+export function toggleLoteriaAutoDraw({ roomId, paused }) {
+  const key = roomId || 'loteria-local-room';
+  const game = getOrCreateLoteriaGame({ roomId: key });
+
+  return saveGame(key, {
+    ...game,
+    autoDrawPaused: typeof paused === 'boolean' ? paused : !game.autoDrawPaused,
+  });
 }
 
 export async function markLoteriaCell({ gameId, roomId, userId, cellIndex }) {

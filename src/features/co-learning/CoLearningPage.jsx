@@ -1,30 +1,54 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  advanceCoLearningTurn,
-  chooseLessonForSession,
   clearCoLearningSession,
+  emitNextLine,
+  emitSetLesson,
+  emitFinishLesson,
+  emitEndLesson,
   fetchAvailableLessons,
   fetchLessonScript,
-  getCoLearningSession,
   resetCoLearningToChoosing,
 } from './services';
+import useStore from '../../store/globalStore';
 
-function CoLearningPage({ roomId, role, userId, onBackHome }) {
-  const effectiveRoomId = roomId || 'co-learning-local-room';
+function CoLearningPage({ role, onBackHome }) {
+  const cLSession = useStore((s) => s.cLSession);
+  const gameData = useStore((s) => s.gameData);
+
   const currentRole = role === 'participant' ? 'participant' : 'host';
+
+  // sessionCode comes from gameData so both players reference the same session.
+  const sessionCode = gameData?.code ? String(gameData.code) : null;
 
   const [loadState, setLoadState] = useState('loading');
   const [lessons, setLessons] = useState([]);
   const [usingFallbackLessons, setUsingFallbackLessons] = useState(false);
-  const [session, setSession] = useState(() => getCoLearningSession(effectiveRoomId));
   const [actionState, setActionState] = useState('idle');
 
+  // Derive display values from cLSession (the shared socket-driven store).
+  const script = cLSession?.script ?? null;
+  const currLine = cLSession?.currLine ?? 0;
+  const sessionStatus = cLSession?.status ?? 'choosing';
+
+  const currentLine = Array.isArray(script) ? script[currLine] : null;
+  const totalLines = Array.isArray(script) ? script.length : 0;
+  const completedLines = sessionStatus === 'finished' ? totalLines : currLine;
+  const progressPercent = totalLines > 0 ? Math.round((completedLines / totalLines) * 100) : 0;
+
+    // Whose turn it is is determined by the current line's speaker field.
+  const activeRole = currentLine?.speaker ?? 'host';
+  const isActiveTurn = activeRole === currentRole;
+  const isChoosing = sessionStatus === 'choosing' || !cLSession;
+  const isLearning = sessionStatus === 'in progress';
+  const isFinished = sessionStatus === 'finished';
+
   useEffect(() => {
+    if (!sessionCode) return;
     let cancelled = false;
 
     const loadLessons = async () => {
       setLoadState('loading');
-      const result = await fetchAvailableLessons({ roomId: effectiveRoomId });
+      const result = await fetchAvailableLessons({ roomId: sessionCode });
       if (cancelled) return;
       setLessons(result.lessons);
       setUsingFallbackLessons(result.usingFallback);
@@ -32,74 +56,62 @@ function CoLearningPage({ roomId, role, userId, onBackHome }) {
     };
 
     loadLessons();
-    return () => {
-      cancelled = true;
-    };
-  }, [effectiveRoomId]);
+    return () => { cancelled = true; };
+  }, [sessionCode]);
 
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setSession(getCoLearningSession(effectiveRoomId));
-    }, 700);
-
-    return () => window.clearInterval(intervalId);
-  }, [effectiveRoomId]);
-
+  // Host: fetch script from API, then emit to server to create the shared session.
   const onChooseLesson = async (lesson) => {
-    if (currentRole !== 'host' || actionState === 'loading') return;
+    if (currentRole !== 'host' || actionState === 'loading' || !sessionCode) return;
 
     setActionState('loading');
     try {
-      const script = await fetchLessonScript({ lesson, roomId: effectiveRoomId });
-      const nextSession = chooseLessonForSession({
-        roomId: effectiveRoomId,
-        lesson,
-        script,
-      });
-      setSession(nextSession);
+      const script = await fetchLessonScript({ lesson, roomId: sessionCode });
+      emitSetLesson({ sessionCode, script });
       setActionState('idle');
     } catch (_error) {
       setActionState('error');
     }
   };
 
+  useEffect(() => {
+    if (!sessionCode || !cLSession) return;
+    if (sessionStatus === 'finished') return;
+    if (totalLines > 0 && currLine >= totalLines) {
+      emitFinishLesson({ sessionCode });
+    }
+  }, [sessionCode, cLSession, sessionStatus, currLine, totalLines]);
+
+  // Active player: tell the server to advance the line for both players.
   const onNextTurn = () => {
-    const nextSession = advanceCoLearningTurn(effectiveRoomId);
-    setSession(nextSession);
+    if (!sessionCode) return;
+    emitNextLine({ sessionCode });
   };
 
   const onChooseAnotherLesson = () => {
-    const nextSession = resetCoLearningToChoosing(effectiveRoomId);
-    setSession(nextSession);
+    emitEndLesson(cLSession.code);
+    // resetCoLearningToChoosing(sessionCode);
   };
 
   const onEndSession = () => {
-    clearCoLearningSession(effectiveRoomId);
+    emitEndLesson(sessionCode)
     onBackHome();
   };
 
-  const currentLine = session.script?.lines?.[session.currentLineIndex];
-  const totalLines = session.script?.lines?.length || 0;
-  const completedLines = session.status === 'finished' ? totalLines : session.currentLineIndex;
-  const progressPercent = totalLines > 0 ? Math.round((completedLines / totalLines) * 100) : 0;
-  const isActiveTurn = session.activeRole === currentRole;
-  const isLearning = session.status === 'learning';
-  const isChoosing = session.status === 'choosing';
-  const isFinished = session.status === 'finished';
+  // selectedLesson isn't in cLSession, so we track it locally for the heading.
+  // It's display-only and doesn't need to be shared.
+  const lessonHeading = useMemo(() => {
+    if (!script) return 'Choose a Lesson';
+    return cLSession?.lessonName || 'Current Lesson';
+  }, [cLSession, script]);
 
-  const lessonHeading = useMemo(
-    () => session.selectedLesson?.name || 'Choose a Lesson',
-    [session.selectedLesson],
-  );
-
-  return (
+   return (
     <main className="app">
       <section className="card co-learning-card">
         <div className="co-learning-header-row">
           <div>
             <h1>Co-learning</h1>
             <p className="co-learning-subtle">
-              Room: {effectiveRoomId} | Role: {currentRole} {userId ? `| User: ${userId}` : ''}
+              Session: {sessionCode} | Role: {currentRole}
             </p>
           </div>
           <button type="button" className="button" onClick={onBackHome}>
@@ -113,7 +125,9 @@ function CoLearningPage({ roomId, role, userId, onBackHome }) {
             {currentRole === 'host' ? (
               <>
                 <p>Select a lesson to start the co-learning session.</p>
-                {loadState === 'loading' && <p className="co-learning-subtle">Loading lessons...</p>}
+                {loadState === 'loading' && (
+                  <p className="co-learning-subtle">Loading lessons...</p>
+                )}
                 {usingFallbackLessons && (
                   <p className="lobby-feedback error">
                     Lesson API unavailable. Showing fallback lessons.
@@ -126,15 +140,9 @@ function CoLearningPage({ roomId, role, userId, onBackHome }) {
                         ICON
                       </div>
                       <div className="lesson-card-content">
-                        <p>
-                          <strong>Name:</strong> {lesson.name}
-                        </p>
-                        <p>
-                          <strong>Difficulty:</strong> {lesson.difficulty}
-                        </p>
-                        <p>
-                          <strong>Time:</strong> {lesson.time}
-                        </p>
+                        <p><strong>Name:</strong> {lesson.name}</p>
+                        <p><strong>Difficulty:</strong> {lesson.difficulty}</p>
+                        <p><strong>Time:</strong> {lesson.time}</p>
                         <button
                           type="button"
                           className="button"
@@ -160,12 +168,10 @@ function CoLearningPage({ roomId, role, userId, onBackHome }) {
           <section className="learning-process">
             <h2>Learning_process</h2>
             <h3>{lessonHeading}</h3>
-            <p className="co-learning-subtle">{session.script?.description || ''}</p>
+            <p className="co-learning-subtle">{cLSession?.description || ''}</p>
 
             <div className="learning-progress-row">
-              <p>
-                Progress: {completedLines}/{totalLines} lines
-              </p>
+              <p>Progress: {completedLines}/{totalLines} lines</p>
               <p>{progressPercent}%</p>
             </div>
             <div className="learning-progress-bar">
@@ -173,7 +179,7 @@ function CoLearningPage({ roomId, role, userId, onBackHome }) {
             </div>
 
             <div className={`learning-line-panel ${isActiveTurn ? '' : 'inactive'}`}>
-              <p className="co-learning-subtle">Current speaker: {session.activeRole}</p>
+              <p className="co-learning-subtle">Current speaker: {activeRole}</p>
               {isActiveTurn ? (
                 <>
                   <p className="learning-primary-line">{currentLine?.text || ''}</p>

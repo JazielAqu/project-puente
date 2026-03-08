@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   declareLoteriaWin,
   drawNextLoteriaCard,
   getLoteriaView,
   markLoteriaCell,
+  toggleLoteriaAutoDraw,
 } from './services';
 
 function LoteriaPage({ roomId, role, userId, onBackHome }) {
@@ -16,6 +17,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   );
   const [feedback, setFeedback] = useState('');
   const [actionState, setActionState] = useState('idle');
+  const autoDrawInFlightRef = useRef(false);
 
   const calledCount = gameView.calledCardIds.length;
   const deckCount = gameView.deckCardIds.length;
@@ -36,6 +38,40 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
     setGameView(getLoteriaView({ roomId: effectiveRoomId, userId: effectiveUserId }));
   };
 
+  useEffect(() => {
+    if (gameView.status !== 'active' || gameView.autoDrawPaused) return undefined;
+
+    const intervalMs = gameView.autoDrawIntervalMs || 4000;
+    const timerId = window.setInterval(async () => {
+      if (autoDrawInFlightRef.current) return;
+      autoDrawInFlightRef.current = true;
+
+      try {
+        await drawNextLoteriaCard({
+          gameId: gameView.gameId,
+          roomId: effectiveRoomId,
+          userId: effectiveUserId,
+        });
+        refreshView();
+      } catch (_error) {
+        // Auto draw should not break player interaction loop.
+      } finally {
+        autoDrawInFlightRef.current = false;
+      }
+    }, intervalMs);
+
+    return () => {
+      window.clearInterval(timerId);
+    };
+  }, [
+    effectiveRoomId,
+    effectiveUserId,
+    gameView.autoDrawIntervalMs,
+    gameView.autoDrawPaused,
+    gameView.gameId,
+    gameView.status,
+  ]);
+
   const onDrawNext = async () => {
     if (currentRole !== 'host' || actionState === 'loading') return;
 
@@ -55,6 +91,17 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
       setActionState('error');
       setFeedback(error.message || 'Could not draw next card.');
     }
+  };
+
+  const onToggleAutoDraw = () => {
+    if (gameView.status !== 'active') return;
+    toggleLoteriaAutoDraw({
+      roomId: effectiveRoomId,
+      paused: !gameView.autoDrawPaused,
+    });
+    refreshView();
+    setFeedback(gameView.autoDrawPaused ? 'Auto draw resumed.' : 'Auto draw paused.');
+    setActionState('idle');
   };
 
   const onMarkCell = async (cellIndex) => {
@@ -117,24 +164,43 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
 
         <section className="loteria-current-card">
           <h2>Current Card</h2>
-          {gameView.currentCard ? (
-            <article className="loteria-current-card-box">
-              <img src={gameView.currentCard.imageSrc} alt={gameView.currentCard.name} />
-              <p>{gameView.currentCard.name}</p>
-            </article>
-          ) : (
-            <p className="loteria-subtle">No card called yet.</p>
-          )}
+          <div className="loteria-current-card-row">
+            {gameView.currentCard ? (
+              <article className="loteria-current-card-box">
+                <img src={gameView.currentCard.imageSrc} alt={gameView.currentCard.name} />
+                <p>{gameView.currentCard.name}</p>
+              </article>
+            ) : (
+              <p className="loteria-subtle">No card called yet.</p>
+            )}
+
+            <button
+              type="button"
+              className={`button loteria-auto-toggle ${gameView.autoDrawPaused ? 'paused' : 'running'}`}
+              onClick={onToggleAutoDraw}
+              disabled={gameView.status !== 'active'}
+            >
+              {gameView.autoDrawPaused ? 'Resume Auto Draw' : 'Pause Auto Draw'}
+            </button>
+          </div>
 
           <p className="loteria-subtle">{completionText}</p>
+          <p className="loteria-subtle">Auto draw interval: 4 seconds.</p>
 
           <button
             type="button"
             className={`button loteria-call-button ${currentRole === 'host' ? 'active' : 'inactive'}`}
             onClick={onDrawNext}
-            disabled={currentRole !== 'host' || gameView.status !== 'active' || actionState === 'loading'}
+            disabled={
+              currentRole !== 'host'
+              || gameView.status !== 'active'
+              || actionState === 'loading'
+              || gameView.autoDrawPaused
+            }
           >
-            {currentRole === 'host' ? 'Call Next Card' : 'Host controls card calling'}
+            {currentRole === 'host'
+              ? (gameView.autoDrawPaused ? 'Auto draw is paused' : 'Call Next Card')
+              : 'Host controls card calling'}
           </button>
         </section>
 

@@ -1,4 +1,5 @@
 import { PUBLIC_API_URL } from '../../config/api';
+import { socket } from '../../App';
 
 const CO_LEARNING_STORE_KEY = 'puente:co-learning-sessions';
 
@@ -133,7 +134,7 @@ function saveSession(roomId, session) {
 export async function fetchAvailableLessons({ roomId }) {
   try {
     const response = await fetch(
-      `${PUBLIC_API_URL}/api/co-learning/lessons?roomId=${encodeURIComponent(roomId)}`,
+      `${PUBLIC_API_URL}/api/co-learning/lessons`,
     );
     if (!response.ok) {
       throw new Error(`Lesson request failed (${response.status})`);
@@ -160,7 +161,7 @@ export async function fetchAvailableLessons({ roomId }) {
 export async function fetchLessonScript({ lesson, roomId }) {
   try {
     const response = await fetch(
-      `${PUBLIC_API_URL}/api/co-learning/lessons/${encodeURIComponent(lesson.id)}/script?roomId=${encodeURIComponent(roomId)}`,
+      `${PUBLIC_API_URL}/api/co-learning/lessons/${encodeURIComponent(lesson.id)}/script`,
     );
     if (!response.ok) {
       throw new Error(`Script request failed (${response.status})`);
@@ -225,4 +226,23 @@ export function clearCoLearningSession(roomId) {
   if (!sessions[roomId]) return;
   delete sessions[roomId];
   writeSessions(sessions);
+}
+
+// socket funcs
+export function emitSetLesson({ sessionCode, script }) {
+  socket.emit('setLesson', [sessionCode, script]);
+}
+
+export function emitNextLine({ sessionCode }) {
+  console.log('emit next line: ' + sessionCode)
+  socket.emit('nextLine', sessionCode );
+}
+
+export function emitFinishLesson({ sessionCode }) {
+  socket.emit('finishLesson',  sessionCode);
+}
+
+export function emitEndLesson(sessionCode) {
+  console.log("emit end lesson: " + sessionCode)
+  socket.emit('endLesson', sessionCode)
 }
