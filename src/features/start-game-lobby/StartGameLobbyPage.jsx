@@ -174,21 +174,22 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
       <button type="button" className="back-button" onClick={onBackHome}>
         <FontAwesomeIcon icon={faArrowLeft} /> Back Home
       </button>
-      <section className="card lobby-card">
-        
-        <h1>Start Game Lobby</h1>
-        <h2 className="lobby-game-type">{gameType}</h2>
-        <h3>Share the code with your family!</h3>
-
-        <div className="game-code-box">
-            <h2>Game code</h2>
-            <div className="game-code-chars">
-              <span className="game-code-hashtag">#</span>
-                {gameCode.split('').map((char, i) => (
-                    <span key={i} className="game-code-char">{char}</span>
-                ))}
-            </div>
+      <section>
+        <div className="start-lobby-title-text">
+          <h1>Game Lobby</h1>
+          <h2 className="lobby-game-type">{gameType}</h2>
+          <h3>Share the code with your family!</h3>
         </div>
+          <div className="lobby-widgets-container">
+            <div className="game-code-box">
+                <h2>Game code</h2>
+                <div className="game-code-chars">
+                  <span className="game-code-hashtag">#</span>
+                    {gameCode.split('').map((char, i) => (
+                        <span key={i} className="game-code-char">{char}</span>
+                    ))}
+                </div>
+            </div>
 
         <section className="players-card">
           <div className="players-card-header">
@@ -223,6 +224,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
         {startState === 'error' && (
           <p className="lobby-feedback error">Could not start the game yet. Try again.</p>
         )}
+        </div>
       </section>
     </main>
   );

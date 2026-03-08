@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getLobbyByRoomId } from '../start-game-lobby/localLobbyStore';
 import useStore from '../../store/globalStore';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 
 const GAME_TYPE_MAP = {
   lot: 'loteria',
@@ -113,18 +115,31 @@ function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode,
 
   return (
     <main className="app">
-      <section className="card lobby-card">
-        <h1>Start_Game_Lobby</h1>
-        <p className="lobby-game-type">{gameType}</p>
-        <p>Share the code with your family!</p>
-        
-        <div className="game-code-box">
-          <p>Game code</p>
-          <strong>{gameCode}</strong>
+      <button type="button" className="back-button" onClick={onBackHome}>
+        <FontAwesomeIcon icon={faArrowLeft} /> Back Home
+      </button>
+      <section>
+        <div className="start-lobby-title-text">
+          <h1>Game Lobby</h1>
+          <h2 className="lobby-game-type">{gameType}</h2>
+          <h3>Share the code with your family!</h3>
         </div>
+          <div className="lobby-widgets-container">
+            <div className="game-code-box">
+            <h2>Game code</h2>
+                <div className="game-code-chars">
+                  <span className="game-code-hashtag">#</span>
+                    {gameCode.split('').map((char, i) => (
+                        <span key={i} className="game-code-char">{char}</span>
+                    ))}
+                </div>
+            </div>
 
         <section className="players-card">
-          <h2>Players ({playerCount}/{maxPlayers})</h2>
+          <div className="players-card-header">
+            <h2>Players</h2>
+            <h2>({playerCount}/{maxPlayers})</h2>
+          </div>
           <ul>
             {players.map((player) => (
               <li key={player.userId}>{player.displayName}</li>
@@ -139,10 +154,7 @@ function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode,
         >
           {statusText}
         </button>
-
-        <button type="button" className="button" onClick={onBackHome}>
-          Back to Home
-        </button>
+        </div>
       </section>
     </main>
   );
