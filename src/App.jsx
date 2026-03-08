@@ -11,7 +11,7 @@ import { removeLobby, removePlayerFromLobby } from './features/start-game-lobby/
 import useStore from './store/globalStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-export const socket = io('https://puente-socket-backend.onrender.com', {
+export const socket = io('http://localhost:3001', {
   autoConnect: false,
 });
 
@@ -33,9 +33,10 @@ function App() {
   const [message, setMessage] = useState('');
 
   // global game data
-  const gameData = useStore((s) => s.gameData);
-  const setGameData = useStore((s) => s.setGameData);
-  const clearGameData = useStore((s) => s.clearGameData);
+  const gameData = useStore(s => s.gameData);
+  const setGameData = useStore(s => s.setGameData)
+  const cLSession = useStore(s => s.cLSession)
+  const setCLSession = useStore(s => s.setCLSession)
 
   useEffect(() => {
     const loadHello = async () => {
@@ -67,6 +68,10 @@ function App() {
       console.log('Server sent updated gameInfo: ', data);
       setGameData(data);
     });
+
+    socket.on('sessionUpdate', (data) => {
+      setCLSession(data)
+    })
 
     loadHello();
 
@@ -107,8 +112,9 @@ function App() {
     if (gameData !== null) {
       socket.emit('exitRoom', gameData.code);
     }
-
-    clearGameData();
+    if (cLSession !== null) {
+      setCLSession(null)
+    }
     navigate('/', setPath);
   };
 
