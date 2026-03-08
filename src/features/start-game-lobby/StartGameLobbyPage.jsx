@@ -198,7 +198,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
           </div>
           <ul>
             {users.map((userId) => (
-              <li key={userId}>{userId}</li>
+              <li key={userId.id}>{userId.name}</li>
             ))}
           </ul>
         </section>
