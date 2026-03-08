@@ -427,6 +427,13 @@ code {
   gap: 0.7rem;
 }
 
+.loteria-current-card-row {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 .loteria-current-card-box {
   width: min(220px, 100%);
   border: 1px solid #bfdbfe;
@@ -453,6 +460,25 @@ code {
 
 .loteria-call-button {
   width: 100%;
+}
+
+.loteria-auto-toggle {
+  align-self: stretch;
+  min-height: 44px;
+}
+
+.loteria-auto-toggle.running {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #166534;
+  font-weight: 700;
+}
+
+.loteria-auto-toggle.paused {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+  font-weight: 700;
 }
 
 .loteria-call-button.inactive {
@@ -582,6 +608,14 @@ code {
 @media (max-width: 700px) {
   .loteria-header-row {
     flex-direction: column;
+  }
+
+  .loteria-current-card-row {
+    align-items: stretch;
+  }
+
+  .loteria-auto-toggle {
+    width: 100%;
   }
 
   .loteria-board-grid {
