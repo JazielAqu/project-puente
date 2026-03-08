@@ -158,23 +158,6 @@ code {
   color: #334155;
 }
 
-.game-room-input label {
-  font-weight: 600;
-}
-
-.game-room-input p {
-  margin: 0.2rem 0 0.5rem;
-  color: #475569;
-}
-
-.game-room-input input {
-  width: 100%;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  padding: 0.65rem 0.75rem;
-  font: inherit;
-}
-
 .join-form {
   display: grid;
   gap: 0.7rem;
@@ -200,17 +183,31 @@ code {
   background: #f8fbff;
 }
 
-.game-code-box p {
-  margin: 0;
-  color: #1e293b;
+.game-code-hashtag {
+  font-size: 36px;
+  font-weight: 900;
+  font-family: "Nunito", sans-serif;
+  color: rgb(0,0,0);
 }
 
-.game-code-box strong {
-  display: block;
+.game-code-chars {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
   margin-top: 0.35rem;
-  font-size: 1.9rem;
-  letter-spacing: 0.3rem;
-  color: #0f172a;
+}
+
+.game-code-char {
+  font-size: 30px;
+  font-weight: 900;
+  font-family: "Nunito", sans-serif;
+  color: rgb(0,0,0);
+  text-decoration: underline;
+  text-decoration-thickness: .4rem;
+  text-underline-offset: .5rem;
+  padding-bottom: 4px;
+  min-width: 1.5rem;
+  text-align: center;
 }
 
 .players-card {
@@ -220,6 +217,13 @@ code {
   background: #ffffff;
 }
 
+.players-card-header{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .players-card h2 {
   margin-top: 0;
 }
@@ -227,6 +231,9 @@ code {
 .players-card ul {
   margin: 0;
   padding-left: 1.1rem;
+  list-style-type: none;
+  border-bottom: .1rem solid rgb(0,0,0);
+  padding-bottom: 1rem;
 }
 
 .lobby-start-button {
@@ -239,6 +246,19 @@ code {
   border-color: #cbd5e1;
   color: #475569;
   cursor: not-allowed;
+  font-size: 30px;
+  font-weight: 900;
+  font-family: "Nunito", sans-serif;
+}
+.back-button {
+  background: none;
+  border: none;
+  background-color: rgb(255,255,255);
+  width: fit-content;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  cursor: pointer;
 }
 
 .lobby-start-button.active {

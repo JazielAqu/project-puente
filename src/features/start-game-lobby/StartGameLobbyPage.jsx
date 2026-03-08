@@ -3,6 +3,8 @@ import { createLobby, startLobbyGame } from './services';
 import { getLobbyByRoomId } from './localLobbyStore';
 import useStore from '../../store/globalStore';
 import { socket } from '../../App';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 
 function normalizeGameType(value) {
   const normalized = String(value || '').trim().toLowerCase();
@@ -169,28 +171,30 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
 
   return (
     <main className="app">
+      <button type="button" className="back-button" onClick={onBackHome}>
+        <FontAwesomeIcon icon={faArrowLeft} /> Back Home
+      </button>
       <section className="card lobby-card">
-        <h1>Start_Game_Lobby</h1>
-        <p className="lobby-game-type">{gameType}</p>
-
-        <div className="game-room-input">
-          <label htmlFor="game-room">Game Room</label>
-          <p>Share the code with your family!</p>
-          <input
-            id="game-room"
-            type="text"
-            value={roomName}
-            onChange={(event) => setRoomName(event.target.value)}
-          />
-        </div>
+        
+        <h1>Start Game Lobby</h1>
+        <h2 className="lobby-game-type">{gameType}</h2>
+        <h3>Share the code with your family!</h3>
 
         <div className="game-code-box">
-          <p>Game code</p>
-          <strong>{gameCode}</strong>
+            <h2>Game code</h2>
+            <div className="game-code-chars">
+              <span className="game-code-hashtag">#</span>
+                {gameCode.split('').map((char, i) => (
+                    <span key={i} className="game-code-char">{char}</span>
+                ))}
+            </div>
         </div>
 
         <section className="players-card">
-          <h2>Players ({playerCount}/{maxPlayers})</h2>
+          <div className="players-card-header">
+            <h2>Players</h2>
+            <h2>({playerCount}/{maxPlayers})</h2>
+          </div>
           <ul>
             {users.map((userId) => (
               <li key={userId}>{userId}</li>
@@ -219,10 +223,6 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
         {startState === 'error' && (
           <p className="lobby-feedback error">Could not start the game yet. Try again.</p>
         )}
-
-        <button type="button" className="button" onClick={onBackHome}>
-          Back to Home
-        </button>
       </section>
     </main>
   );

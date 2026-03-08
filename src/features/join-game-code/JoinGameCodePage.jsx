@@ -119,8 +119,7 @@ function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
       <section className="card lobby-card">
         <h1>Join_Game_Code</h1>
 
-        <div className="game-room-input">
-          <label htmlFor="join-intro">Join a Game</label>
+        <div>
           <p id="join-intro">Ask the host for their game code and enter it below.</p>
         </div>
 

@@ -116,13 +116,8 @@ function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode,
       <section className="card lobby-card">
         <h1>Start_Game_Lobby</h1>
         <p className="lobby-game-type">{gameType}</p>
-
-        <div className="game-room-input">
-          <label>Game Room</label>
-          <p>Share the code with your family!</p>
-          <input type="text" value={`${gameType} Room`} readOnly />
-        </div>
-
+        <p>Share the code with your family!</p>
+        
         <div className="game-code-box">
           <p>Game code</p>
           <strong>{gameCode}</strong>
