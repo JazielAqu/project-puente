@@ -10,7 +10,7 @@ function HomePage({
   socket,
 }) {
   return (
-    <main className="app">
+    <main>
       <section className="hero-section">
         <img src={puenteLogo}/>
         <h1>Welcome to Puente</h1>

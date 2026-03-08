@@ -43,6 +43,10 @@ p{
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  padding-bottom: 6rem;
+  padding-right: 6rem;
+  padding-left: 6rem;
+  padding-top: 3rem;
 }
 
 /* Home Page */
@@ -148,36 +152,37 @@ code {
   cursor: pointer;
 }
 
-.lobby-card {
-  display: grid;
-  gap: 1rem;
+.back-button {
+  background: none;
+  border: none;
+  background-color: rgb(255,255,255);
+  width: fit-content;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  cursor: pointer;
 }
 
-.lobby-game-type {
-  margin: -0.5rem 0 0;
-  color: #334155;
-}
-
-.game-room-input label {
-  font-weight: 600;
-}
-
-.game-room-input p {
-  margin: 0.2rem 0 0.5rem;
-  color: #475569;
-}
-
-.game-room-input input {
-  width: 100%;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  padding: 0.65rem 0.75rem;
-  font: inherit;
+.join-game-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid rgb(0, 0, 0);
+  border-radius: 12px;
+  padding: 2rem;
+  padding-bottom: 3.5rem;
+  text-align: center;
+  background: rgb(255, 255, 255);
+  width: 60rem;
+  margin: 4rem;
+  gap: 1.25rem;
 }
 
 .join-form {
-  display: grid;
-  gap: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
 }
 
 .join-form label {
@@ -186,38 +191,108 @@ code {
 
 .join-form input {
   width: 100%;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  padding: 0.65rem 0.75rem;
-  font: inherit;
+  border: 2px solid rgb(200, 200, 200);  /* lighter default border */
+  border-radius: 8px;
+  padding: 1rem;
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: rgb(0, 0, 0);
+}
+
+.join-form input::placeholder {
+  font-family: "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.join-form input:focus {
+  outline: none;
+  border: 2px solid rgb(255, 159, 28);
+  border-radius: 8px;
+}
+
+.start-lobby-title-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: .1rem;
+  margin-top: 2.5rem;
+}
+
+.start-lobby-title-text h1,
+.start-lobby-title-text h2,
+.start-lobby-title-text h3 {
+  margin: 0;
+  padding: 0;
+}
+
+.lobby-widgets-container{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rem;
+}
+
+.game-code-box h2 {
+  margin: 0; 
 }
 
 .game-code-box {
-  border: 1px solid #bfdbfe;
-  border-radius: 14px;
-  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid rgb(0, 0, 0);
+  border-radius: 12px;
+  padding: 2rem;
   text-align: center;
-  background: #f8fbff;
+  background: rgb(255, 255, 255);
+  width: 60rem;
+  margin-top: 2rem;
 }
 
-.game-code-box p {
-  margin: 0;
-  color: #1e293b;
+.game-code-hashtag {
+  font-size: 36px;
+  font-weight: 900;
+  font-family: "Nunito", sans-serif;
+  color: rgb(0,0,0);
 }
 
-.game-code-box strong {
-  display: block;
-  margin-top: 0.35rem;
-  font-size: 1.9rem;
-  letter-spacing: 0.3rem;
-  color: #0f172a;
+.game-code-chars {
+  display: flex;
+  gap: .5rem;
+  justify-content: center;
+}
+
+.game-code-char {
+  font-size: 30px;
+  font-weight: 900;
+  font-family: "Nunito", sans-serif;
+  color: rgb(0,0,0);
+  text-decoration: underline;
+  text-decoration-thickness: .4rem;
+  text-underline-offset: .5rem;
+  min-width: 1.5rem;
+  text-align: center;
 }
 
 .players-card {
-  border: 1px solid #bfdbfe;
-  border-radius: 14px;
-  padding: 1rem;
   background: #ffffff;
+  border: 1px solid rgb(0, 0, 0);
+  border-radius: 12px;
+  padding: 1rem;
+  width: 80rem;
+  height: 30rem;
+}
+
+.players-card-header{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .players-card h2 {
@@ -226,7 +301,19 @@ code {
 
 .players-card ul {
   margin: 0;
-  padding-left: 1.1rem;
+  padding: 0; 
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  font-family: Nunito;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.players-card li {
+  margin: 0;
+  list-style-type: none;
+  border-bottom: 0.1rem solid rgb(0, 0, 0);
 }
 
 .lobby-start-button {
@@ -235,17 +322,31 @@ code {
 }
 
 .lobby-start-button.inactive {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
-  color: #475569;
+  background: rgb(231,229,228);
+  border:4px solid rgb(114,114,114);
+  color: rgb(114,114,114);
   cursor: not-allowed;
+  font-size: 30px;
+  font-weight: 900;
+  font-family: "Nunito", sans-serif;
+  justify-content: center;
+  align-items: center;
+  width: fit-content;
+  padding: 47px 96px 46px 96px;
 }
 
 .lobby-start-button.active {
-  background: #d1fae5;
-  border-color: #34d399;
-  color: #065f46;
-  font-weight: 600;
+  background: rgb(255,191,105);
+  border: 4px solid rgb(255,159,28);
+  color: rgb(255, 255, 255);
+  cursor: pointer;
+  font-size: 30px;
+  font-weight: 900;
+  font-family: "Nunito", sans-serif;
+  align-items: center;
+  width: fit-content;
+  padding: 47px 96px 46px 96px;
+  border-radius: 4px;
 }
 
 .lobby-feedback {
@@ -260,6 +361,8 @@ code {
 .lobby-feedback.error {
   color: #b91c1c;
 }
+
+/* lesson styles */
 
 .co-learning-card {
   display: grid;

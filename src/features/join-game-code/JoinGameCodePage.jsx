@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { joinLobbyWithCode, joinLobbyWithCodeLocal } from './services';
 import useStore from '../../store/globalStore';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 
 // incase server takes too long to respond,
 // has timeout timer
@@ -116,39 +118,42 @@ function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
 
   return (
     <main className="app">
-      <section className="card lobby-card">
-        <h1>Join_Game_Code</h1>
-
-        <div className="game-room-input">
-          <label htmlFor="join-intro">Join a Game</label>
-          <p id="join-intro">Ask the host for their game code and enter it below.</p>
-        </div>
-
+      <button type="button" className="back-button" onClick={onBackHome}>
+        <FontAwesomeIcon icon={faArrowLeft} /> Back Home
+      </button>
+      <section>
+      <div className="start-lobby-title-text">
+        <h1>Join A Game</h1>
+        <h3>Ask the host for their game code and enter it below.</h3>
+      </div>
+      <div className="lobby-widgets-container">
         <form className="join-form" onSubmit={onSubmit}>
-          <label htmlFor="join-game-code">Enter Game Code</label>
-          <input
-            id="join-game-code"
-            inputMode="numeric"
-            maxLength={5}
-            value={gameCode}
-            onChange={(event) =>
-              setGameCode(event.target.value.replace(/\D/g, '').slice(0, 5))
-            }
-            placeholder="12345"
-          />
+          <div className="join-game-box">
+            <label htmlFor="join-game-code"></label>
+            <input
+              id="join-game-code"
+              inputMode="numeric"
+              maxLength={5}
+              value={gameCode}
+              onChange={(event) =>
+                setGameCode(event.target.value.replace(/\D/g, '').slice(0, 5))
+              }
+              placeholder="Enter Game Code"
+            />
 
-          <label htmlFor="join-display-name">Your Name</label>
-          <input
-            id="join-display-name"
-            type="text"
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-            placeholder="Enter your name"
-          />
+            <label htmlFor="join-display-name"></label>
+            <input
+              id="join-display-name"
+              type="text"
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              placeholder="Enter Your Name"
+            />
+          </div>
 
           <button
             type="submit"
-            className="button lobby-start-button active"
+            className="lobby-start-button active"
             disabled={submitState === 'loading'}
           >
             {submitState === 'loading' ? 'Joining...' : 'Join Lobby'}
@@ -156,10 +161,7 @@ function JoinGameCodePage({ onBackHome, onJoinSuccess }) {
         </form>
 
         {error && <p className="lobby-feedback error">{error}</p>}
-
-        <button type="button" className="button" onClick={onBackHome}>
-          Back to Home
-        </button>
+      </div>
       </section>
     </main>
   );
