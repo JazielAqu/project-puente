@@ -11,7 +11,7 @@ import { removeLobby, removePlayerFromLobby } from './features/start-game-lobby/
 import useStore from './store/globalStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-export const socket = io('http://localhost:3001', {
+export const socket = io('https://puente-socket-backend.onrender.com', {
   autoConnect: false,
 });
 
@@ -127,7 +127,7 @@ function App() {
   };
 
   const goToLobby = (gameType) => {
-    clearGameData();
+  
     navigate(`/start-game-lobby/${gameType}`, setPath);
   };
   const goToJoinCode = () => navigate('/join-game-code', setPath);
