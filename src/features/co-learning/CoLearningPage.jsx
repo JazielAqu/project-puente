@@ -10,6 +10,14 @@ import {
   resetCoLearningToChoosing,
 } from './services';
 import useStore from '../../store/globalStore';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faBasketShopping, faUtensils, faCompass } from '@fortawesome/free-solid-svg-icons'
+
+const lessonIcons = {
+  'grocery-store': faBasketShopping,
+  'restaurant': faUtensils,
+  'asking-for-directions': faCompass,
+}
 
 function CoLearningPage({ role, onBackHome }) {
   const cLSession = useStore((s) => s.cLSession);
@@ -106,22 +114,22 @@ function CoLearningPage({ role, onBackHome }) {
 
    return (
     <main className="app">
-      <section className="card co-learning-card">
+      <section className="co-learning-selection">
         <div className="co-learning-header-row">
           <div>
             <h1>Co-learning</h1>
-            <p className="co-learning-subtle">
+            <h3 className="co-learning-subtle">
               Session: {sessionCode} | Role: {currentRole}
-            </p>
+            </h3>
           </div>
-          <button type="button" className="button" onClick={onBackHome}>
+          <button type="button" className="cancel-button" onClick={onBackHome}>
             Cancel
           </button>
         </div>
 
         {isChoosing && (
-          <section>
-            <h2>Choosing_game</h2>
+          <section className="lesson-list-container">
+            <h2>Choose A Game</h2>
             {currentRole === 'host' ? (
               <>
                 <p>Select a lesson to start the co-learning session.</p>
@@ -136,22 +144,22 @@ function CoLearningPage({ role, onBackHome }) {
                 <div className="lesson-card-list">
                   {lessons.map((lesson) => (
                     <article key={lesson.id} className="lesson-card">
-                      <div className="lesson-card-image" aria-hidden>
-                        ICON
+                      <div className="lesson-card-image">
+                        <FontAwesomeIcon icon={lessonIcons[lesson.id] || faBasketShopping}/>
                       </div>
                       <div className="lesson-card-content">
                         <p><strong>Name:</strong> {lesson.name}</p>
                         <p><strong>Difficulty:</strong> {lesson.difficulty}</p>
                         <p><strong>Time:</strong> {lesson.time}</p>
-                        <button
+                      </div>
+                      <button
                           type="button"
-                          className="button"
+                          className="lesson-button"
                           disabled={actionState === 'loading'}
                           onClick={() => onChooseLesson(lesson)}
                         >
                           {actionState === 'loading' ? 'Starting...' : 'Choose Lesson'}
-                        </button>
-                      </div>
+                      </button>
                     </article>
                   ))}
                 </div>
