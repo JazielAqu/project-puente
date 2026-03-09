@@ -4,6 +4,7 @@ import {
   drawNextLoteriaCard,
   getLoteriaView,
   markLoteriaCell,
+  syncLoteriaCalledCards,
   toggleLoteriaAutoDraw,
 } from './services';
 
@@ -11,6 +12,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   const effectiveRoomId = roomId || 'loteria-local-room';
   const currentRole = role === 'participant' ? 'participant' : 'host';
   const effectiveUserId = userId || (currentRole === 'host' ? 'host_local' : 'guest_local');
+  const isHostController = currentRole === 'host' && effectiveUserId === 'host_local';
 
   const [gameView, setGameView] = useState(() =>
     getLoteriaView({ roomId: effectiveRoomId, userId: effectiveUserId }),
@@ -39,7 +41,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   };
 
   useEffect(() => {
-    if (gameView.status !== 'active' || gameView.autoDrawPaused) return undefined;
+    if (!isHostController || gameView.status !== 'active' || gameView.autoDrawPaused) return undefined;
 
     const intervalMs = gameView.autoDrawIntervalMs || 4000;
     const timerId = window.setInterval(async () => {
@@ -64,6 +66,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
       window.clearInterval(timerId);
     };
   }, [
+    isHostController,
     effectiveRoomId,
     effectiveUserId,
     gameView.autoDrawIntervalMs,
@@ -72,8 +75,36 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
     gameView.status,
   ]);
 
+  useEffect(() => {
+    if (isHostController || gameView.status !== 'active') return undefined;
+
+    let stopped = false;
+    const sync = async () => {
+      try {
+        await syncLoteriaCalledCards({
+          gameId: gameView.gameId,
+          roomId: effectiveRoomId,
+          userId: effectiveUserId,
+        });
+        if (!stopped) {
+          refreshView();
+        }
+      } catch (_error) {
+        // Participant sync should not block local play interactions.
+      }
+    };
+
+    sync();
+    const timerId = window.setInterval(sync, 1000);
+
+    return () => {
+      stopped = true;
+      window.clearInterval(timerId);
+    };
+  }, [isHostController, effectiveRoomId, effectiveUserId, gameView.gameId, gameView.status]);
+
   const onDrawNext = async () => {
-    if (currentRole !== 'host' || actionState === 'loading') return;
+    if (!isHostController || actionState === 'loading') return;
 
     setActionState('loading');
     setFeedback('');
@@ -94,7 +125,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   };
 
   const onToggleAutoDraw = () => {
-    if (gameView.status !== 'active') return;
+    if (!isHostController || gameView.status !== 'active') return;
     toggleLoteriaAutoDraw({
       roomId: effectiveRoomId,
       paused: !gameView.autoDrawPaused,
@@ -187,21 +218,21 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
           <p className="loteria-subtle">{completionText}</p>
           <p className="loteria-subtle">Auto draw interval: 4 seconds.</p>
 
-          <button
-            type="button"
-            className={`button loteria-call-button ${currentRole === 'host' ? 'active' : 'inactive'}`}
-            onClick={onDrawNext}
-            disabled={
-              currentRole !== 'host'
+            <button
+              type="button"
+              className={`button loteria-call-button ${currentRole === 'host' ? 'active' : 'inactive'}`}
+              onClick={onDrawNext}
+              disabled={
+                !isHostController
               || gameView.status !== 'active'
               || actionState === 'loading'
               || gameView.autoDrawPaused
-            }
-          >
-            {currentRole === 'host'
+              }
+            >
+              {isHostController
               ? (gameView.autoDrawPaused ? 'Auto draw is paused' : 'Call Next Card')
               : 'Host controls card calling'}
-          </button>
+            </button>
         </section>
 
         <section className="loteria-board-panel">
