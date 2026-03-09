@@ -137,7 +137,7 @@ p{
   cursor: pointer;
 }
 
-/* Other Stuff */
+/* Lobby Screens */
 code {
   background: #eef2ff;
   border-radius: 4px;
@@ -363,74 +363,141 @@ code {
 }
 
 /* lesson styles */
-
-.co-learning-card {
-  display: grid;
+.co-learning-selection {
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
+  width: 100%;
+  align-items: center;
 }
 
 .co-learning-header-row {
   display: flex;
   justify-content: space-between;
   align-items: start;
-  gap: 1rem;
+  width: 100%;
+  margin-bottom: 1rem;
 }
 
 .co-learning-subtle {
-  margin: 0.25rem 0 0;
-  color: #475569;
+  color: rgb(114,114,114);
 }
 
-.co-learning-waiting {
-  border: 1px dashed #93c5fd;
+.cancel-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: rgb(0,0,0);
+  background:rgb(255, 255, 255);
+  border: 2px solid rgb(0,0,0);
   border-radius: 12px;
-  background: #f8fbff;
-  padding: 1.2rem;
-  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: "Nunito", sans-serif;
+  padding: 1rem 2rem;
+}
+
+.lesson-list-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+}
+
+.lesson-list-container h2 {
+  margin: 0;
 }
 
 .lesson-card-list {
-  display: grid;
-  gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   margin-top: 0.75rem;
+  width: 100%;
+  max-width: 70rem;
+  align-self: center;
 }
 
 .lesson-card {
-  display: grid;
-  grid-template-columns: 84px 1fr;
-  gap: 0.8rem;
-  border: 1px solid #bfdbfe;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  border: 2px solid rgb(46,196,182);
   border-radius: 12px;
-  padding: 0.75rem;
-  background: #f8fbff;
+  padding: 2rem 1.5rem;
+  background: rgb(255, 255, 255);
 }
 
 .lesson-card-image {
-  border: 1px solid #bfdbfe;
+  background-color: rgb(203,243,240);
   border-radius: 10px;
-  background: #dbeafe;
-  display: grid;
-  place-items: center;
-  font-size: 0.82rem;
-  color: #1e3a8a;
-  min-height: 76px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.5rem;
+}
+
+.lesson-card-image svg {
+  color: rgb(46, 196, 182); 
+  font-size: 2rem;
+}
+
+.lesson-card-content {
+  flex: 1;
 }
 
 .lesson-card-content p {
-  margin: 0.15rem 0;
+  margin: 0.2rem 0;
 }
 
-.lesson-card-content .button {
+.lesson-button {
+  background:rgb(255,191,105);
+  border: 2px solid rgb(255,159,28);
+  border-radius: 10px;
+  color:rgb(255, 255, 255);
+  font-size: 20px;
+  font-weight: 700;
+  font-family: "Nunito", sans-serif;
+  padding: 0.75rem 2rem;
+  margin-left: 6rem;
+  cursor: pointer;
   margin-top: 0.55rem;
 }
 
-.learning-process {
-  display: grid;
-  gap: 0.8rem;
+/* participant view */
+.co-learning-waiting {
+  border: 1px dashed rgb(46, 196, 182);
+  border-radius: 12px;
+  background: rgba(203, 243, 240, 0.709);
+  padding: 1.2rem;
+  text-align: center;
+  margin-top: 0.75rem;
 }
 
-.learning-process h3 {
+/* actual co-learning lesson interface */
+
+.learning-process {
+  gap: .8rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+}
+
+.learning-process h2{
   margin: 0;
+}
+
+.learning-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  width: 100%;
+  max-width: 70rem;
+  align-self: center;
 }
 
 .learning-progress-row {
@@ -440,46 +507,105 @@ code {
   margin-top: 0.2rem;
 }
 
-.learning-progress-row p {
+.learning-progress-row h3 {
   margin: 0;
   color: #334155;
 }
 
 .learning-progress-bar {
   width: 100%;
-  height: 12px;
+  height: 1.5rem;
   border-radius: 999px;
-  border: 1px solid #bfdbfe;
-  background: #e2e8f0;
+  border: 1px solid rgb(46, 196, 182);
+  background: rgb(203,243,240);
   overflow: hidden;
+  margin-bottom:  1.5rem;
 }
 
 .learning-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #34d399 0%, #0ea5e9 100%);
-  transition: width 0.25s ease;
+  background: rgb(46, 196, 182);
+  transition: width 0.5s ease;
 }
 
 .learning-line-panel {
-  border: 1px solid #bfdbfe;
+  border: 4px solid rgb(255,159,28);
   border-radius: 12px;
-  background: #f8fbff;
+  background: rgb(255, 255, 255);
   min-height: 170px;
-  display: grid;
-  place-items: center;
-  gap: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
   text-align: center;
   padding: 1rem;
 }
 
-.learning-line-panel.inactive {
-  filter: blur(1.2px) saturate(0.4);
+.co-learning-subtle-lesson-role {
+  color: rgb(114,114,114);
+  font-size: 20px;
+  font-weight: 700;
+  font-family: "Nunito", sans-serif;
 }
 
 .learning-primary-line {
   margin: 0;
-  font-size: 1.35rem;
   max-width: 28ch;
+}
+
+.next-button {
+  background: rgb(255,191,105);
+  border: 4px solid rgb(255,159,28);
+  color: rgb(255, 255, 255);
+  cursor: pointer;
+  font-size: 30px;
+  font-weight: 900;
+  font-family: "Nunito", sans-serif;
+  align-items: center;
+  width: fit-content;
+  padding: 15px 60px 15px 60px;
+  border-radius: 12px;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+}
+
+.co-learning-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.different-lesson-button {
+  flex: 1;
+  max-width: 30rem;
+  padding: 1rem 2rem;
+  border: 3px solid rgb(46, 196, 182);
+  border-radius: 12px;
+  background: rgb(255, 255, 255);
+  color: rgb(0, 0, 0);
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.end-session-button {
+  flex: 1;
+  max-width: 30rem;
+  padding: 1rem 2rem;
+  border: 3px solid rgb(255, 159, 28);
+  border-radius: 12px;
+  background: rgb(255, 255, 255);
+  color: rgb(255, 159, 28);
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.learning-line-panel.inactive {
+  filter: blur(1.2px) saturate(0.4);
 }
 
 .learning-waiting-text {
@@ -488,21 +614,97 @@ code {
   font-weight: 600;
 }
 
-.co-learning-actions {
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
+/* both games - completion pop-up */
 
 .finished-game {
-  display: grid;
-  gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  max-width: 70rem;
+  align-self:flex-start;
+}
+
+.finished-game h2 {
+  margin: 0;
+}
+
+.finished-game-card {
+  border: 3px solid rgb(46, 196, 182);
+  border-radius: 16px;
+  padding: 3rem 2.5rem;
+  background: rgb(255, 255, 255);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }
 
 .finished-message {
   margin: 0;
-  font-size: 1.1rem;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  color: rgb(0, 0, 0);
 }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+}
+
+.modal-box {
+  background: rgb(255, 255, 255);
+  border: 3px solid rgb(46, 196, 182);
+  border-radius: 16px;
+  padding: 3rem;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: rgb(114, 114, 114);
+}
+
+.modal-continue-button {
+  border: 3px solid rgb(255, 159, 28);
+  border-radius: 12px;
+  background: white;
+  color: rgb(255, 159, 28);
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  padding: 0.75rem 3rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+/* loteria game */
 
 .loteria-card {
   display: grid;

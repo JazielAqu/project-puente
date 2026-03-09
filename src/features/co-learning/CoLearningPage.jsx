@@ -10,6 +10,15 @@ import {
   resetCoLearningToChoosing,
 } from './services';
 import useStore from '../../store/globalStore';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faBasketShopping, faUtensils, faCompass } from '@fortawesome/free-solid-svg-icons'
+import CelebrationModal from '../components/CompletionModal'
+
+const lessonIcons = {
+  'grocery-store': faBasketShopping,
+  'restaurant': faUtensils,
+  'asking-for-directions': faCompass,
+}
 
 function CoLearningPage({ role, onBackHome }) {
   const cLSession = useStore((s) => s.cLSession);
@@ -97,6 +106,13 @@ function CoLearningPage({ role, onBackHome }) {
     onBackHome();
   };
 
+  const [showModal, setShowModal] = useState(false)
+
+  // show modal when session becomes finished
+  useEffect(() => {
+      if (isFinished) setShowModal(true)
+  }, [isFinished])
+
   // selectedLesson isn't in cLSession, so we track it locally for the heading.
   // It's display-only and doesn't need to be shared.
   const lessonHeading = useMemo(() => {
@@ -106,22 +122,22 @@ function CoLearningPage({ role, onBackHome }) {
 
    return (
     <main className="app">
-      <section className="card co-learning-card">
+      <section className="co-learning-selection">
         <div className="co-learning-header-row">
           <div>
             <h1>Co-learning</h1>
-            <p className="co-learning-subtle">
+            <h3 className="co-learning-subtle">
               Session: {sessionCode} | Role: {currentRole}
-            </p>
+            </h3>
           </div>
-          <button type="button" className="button" onClick={onBackHome}>
+          <button type="button" className="cancel-button" onClick={onBackHome}>
             Cancel
           </button>
         </div>
 
         {isChoosing && (
-          <section>
-            <h2>Choosing_game</h2>
+          <section className="lesson-list-container">
+            <h2>Choose A Game</h2>
             {currentRole === 'host' ? (
               <>
                 <p>Select a lesson to start the co-learning session.</p>
@@ -136,22 +152,22 @@ function CoLearningPage({ role, onBackHome }) {
                 <div className="lesson-card-list">
                   {lessons.map((lesson) => (
                     <article key={lesson.id} className="lesson-card">
-                      <div className="lesson-card-image" aria-hidden>
-                        ICON
+                      <div className="lesson-card-image">
+                        <FontAwesomeIcon icon={lessonIcons[lesson.id] || faBasketShopping}/>
                       </div>
                       <div className="lesson-card-content">
                         <p><strong>Name:</strong> {lesson.name}</p>
                         <p><strong>Difficulty:</strong> {lesson.difficulty}</p>
                         <p><strong>Time:</strong> {lesson.time}</p>
-                        <button
+                      </div>
+                      <button
                           type="button"
-                          className="button"
+                          className="lesson-button"
                           disabled={actionState === 'loading'}
                           onClick={() => onChooseLesson(lesson)}
                         >
                           {actionState === 'loading' ? 'Starting...' : 'Choose Lesson'}
-                        </button>
-                      </div>
+                      </button>
                     </article>
                   ))}
                 </div>
@@ -166,66 +182,75 @@ function CoLearningPage({ role, onBackHome }) {
 
         {isLearning && (
           <section className="learning-process">
-            <h2>Learning_process</h2>
-            <h3>{lessonHeading}</h3>
-            <p className="co-learning-subtle">{cLSession?.description || ''}</p>
+            <h2>{lessonHeading}</h2>
+            <p className="co-learning-subtle">{cLSession?.description || 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'}</p>
+            <section className="learning-container">
+              <div className="learning-progress-row">
+                <h3>Progress: {completedLines}/{totalLines} lines</h3>
+                <h3>{progressPercent}%</h3>
+              </div>
+              <div className="learning-progress-bar">
+                <div className="learning-progress-fill" style={{ width: `${progressPercent}%` }} />
+              </div>
 
-            <div className="learning-progress-row">
-              <p>Progress: {completedLines}/{totalLines} lines</p>
-              <p>{progressPercent}%</p>
-            </div>
-            <div className="learning-progress-bar">
-              <div className="learning-progress-fill" style={{ width: `${progressPercent}%` }} />
-            </div>
+              <div className={`learning-line-panel ${isActiveTurn ? '' : 'inactive'}`}>
+                <p className="co-learning-subtle-lesson-role">Current speaker: {activeRole}</p>
+                {isActiveTurn ? (
+                  <>
+                    <h2 className="learning-primary-line">{currentLine?.text || ''}</h2>
+                    <button type="button" className="next-button" onClick={onNextTurn}>
+                      Next
+                    </button>
+                  </>
+                ) : (
+                  <p className="learning-waiting-text">Waiting for your turn..</p>
+                )}
+              </div>
 
-            <div className={`learning-line-panel ${isActiveTurn ? '' : 'inactive'}`}>
-              <p className="co-learning-subtle">Current speaker: {activeRole}</p>
-              {isActiveTurn ? (
-                <>
-                  <p className="learning-primary-line">{currentLine?.text || ''}</p>
-                  <button type="button" className="button" onClick={onNextTurn}>
-                    Next
-                  </button>
-                </>
-              ) : (
-                <p className="learning-waiting-text">Waiting for your turn..</p>
-              )}
-            </div>
-
-            <div className="co-learning-actions">
-              <button type="button" className="button" onClick={onChooseAnotherLesson}>
-                Choose Another Lesson
-              </button>
-              <button type="button" className="button" onClick={onEndSession}>
-                End Session
-              </button>
-            </div>
+              <div className="co-learning-actions">
+                <button type="button" className="different-lesson-button" onClick={onChooseAnotherLesson}>
+                  Choose Another Lesson
+                </button>
+                <button type="button" className="end-session-button" onClick={onEndSession}>
+                  End Session
+                </button>
+              </div>
+            </section>
           </section>
         )}
 
         {isFinished && (
           <section className="finished-game">
-            <h2>Finished_game</h2>
-            <p className="finished-message">Congratulations! You completed {lessonHeading}.</p>
+            <h2>Finished Game</h2>
+            <div className="finished-game-card">
+              <p className="finished-message">Congratulations! You completed {lessonHeading}.</p>
 
-            <div className="co-learning-actions">
-              <button
-                type="button"
-                className="button"
-                onClick={onChooseAnotherLesson}
-                disabled={currentRole !== 'host'}
-              >
-                Choose Different Lesson
-              </button>
-              <button type="button" className="button" onClick={onEndSession}>
-                End Session
-              </button>
+              <div className="co-learning-actions">
+                <button
+                  type="button"
+                  className="different-lesson-button"
+                  onClick={onChooseAnotherLesson}
+                  disabled={currentRole !== 'host'}
+                >
+                  Choose Different Lesson
+                </button>
+                <button type="button" className="end-session-button" onClick={onEndSession}>
+                  End Session
+                </button>
+              </div>
+
+              {currentRole !== 'host' && (
+                <p className="co-learning-subtle">Only the host can start the next lesson.</p>
+              )}
             </div>
-
-            {currentRole !== 'host' && (
-              <p className="co-learning-subtle">Only the host can start the next lesson.</p>
-            )}
           </section>
+        )}
+        {showModal && (
+              <CelebrationModal
+                  title="Congratulations, you finished a lesson!"
+                  onClose={() => setShowModal(false)}
+                  showConfetti={true}
+              />
         )}
       </section>
     </main>
