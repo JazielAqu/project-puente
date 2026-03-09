@@ -7,6 +7,7 @@ import {
   syncLoteriaCalledCards,
   toggleLoteriaAutoDraw,
 } from './services';
+import loteriaLogo from '../../assets/graphics/home-page/loteria_logo.png';
 
 function LoteriaPage({ roomId, role, userId, onBackHome }) {
   const effectiveRoomId = roomId || 'loteria-local-room';
@@ -193,94 +194,103 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
           </button>
         </div>
 
-        <section className="loteria-current-card">
-          <h2>Current Card</h2>
-          <div className="loteria-current-card-row">
-            {gameView.currentCard ? (
-              <article className="loteria-current-card-box">
-                <img src={gameView.currentCard.imageSrc} alt={gameView.currentCard.name} />
-                <p>{gameView.currentCard.name}</p>
-              </article>
-            ) : (
-              <p className="loteria-subtle">No card called yet.</p>
-            )}
+        <div className="loteria-layout">
+          <section className="loteria-left-rail">
+            <article className="loteria-panel loteria-current-card">
+              <div className="loteria-panel-header">
+                <h2>Current Card</h2>
+                <p className="loteria-subtle">{completionText}</p>
+              </div>
+              {gameView.currentCard ? (
+                <article className="loteria-current-card-box">
+                  <img src={gameView.currentCard.imageSrc} alt={gameView.currentCard.name} />
+                  <p>{gameView.currentCard.name}</p>
+                </article>
+              ) : (
+                <div className="loteria-empty-state">
+                  <p className="loteria-subtle">No card called yet.</p>
+                </div>
+              )}
+            </article>
 
-            <button
-              type="button"
-              className={`button loteria-auto-toggle ${gameView.autoDrawPaused ? 'paused' : 'running'}`}
-              onClick={onToggleAutoDraw}
-              disabled={gameView.status !== 'active'}
-            >
-              {gameView.autoDrawPaused ? 'Resume Auto Draw' : 'Pause Auto Draw'}
-            </button>
-          </div>
+            <article className="loteria-panel loteria-placeholder-panel">
+              <div className="loteria-panel-header">
+                <h3>Placeholder</h3>
+                <p className="loteria-subtle">Reserved for the next visual panel.</p>
+              </div>
+              <div className="loteria-placeholder-box">
+                <img src={loteriaLogo} alt="Loteria placeholder" />
+              </div>
+            </article>
+          </section>
 
-          <p className="loteria-subtle">{completionText}</p>
-          <p className="loteria-subtle">Auto draw interval: 4 seconds.</p>
+          <section className="loteria-panel loteria-board-panel">
+            <div className="loteria-panel-header">
+              <h2>Your 4x4 Board</h2>
+              <p className="loteria-subtle">Tap a card when it has been called.</p>
+            </div>
+            <div className="loteria-board-grid">
+              {gameView.boardCells.map((cell) => {
+                const isMarked = gameView.markedCellIndices.includes(cell.cellIndex);
+                const isCalled = gameView.calledCardIds.includes(cell.cardId);
 
-            <button
-              type="button"
-              className={`button loteria-call-button ${currentRole === 'host' ? 'active' : 'inactive'}`}
-              onClick={onDrawNext}
-              disabled={
-                !isHostController
-              || gameView.status !== 'active'
-              || actionState === 'loading'
-              || gameView.autoDrawPaused
-              }
-            >
-              {isHostController
-              ? (gameView.autoDrawPaused ? 'Auto draw is paused' : 'Call Next Card')
-              : 'Host controls card calling'}
-            </button>
-        </section>
+                return (
+                  <button
+                    key={cell.cellIndex}
+                    type="button"
+                    className={`loteria-cell ${isMarked ? 'marked' : ''} ${isCalled ? 'called' : ''}`}
+                    onClick={() => onMarkCell(cell.cellIndex)}
+                    disabled={gameView.status !== 'active' || isMarked || actionState === 'loading'}
+                  >
+                    <img src={cell.imageSrc} alt={cell.name} />
+                    <span>{cell.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-        <section className="loteria-board-panel">
-          <h2>Your 4x4 Board</h2>
-          <div className="loteria-board-grid">
-            {gameView.boardCells.map((cell) => {
-              const isMarked = gameView.markedCellIndices.includes(cell.cellIndex);
-              const isCalled = gameView.calledCardIds.includes(cell.cardId);
+          <section className="loteria-panel loteria-actions-panel">
+            <div className="loteria-panel-header">
+              <h2>Actions</h2>
+            </div>
 
-              return (
-                <button
-                  key={cell.cellIndex}
-                  type="button"
-                  className={`loteria-cell ${isMarked ? 'marked' : ''} ${isCalled ? 'called' : ''}`}
-                  onClick={() => onMarkCell(cell.cellIndex)}
-                  disabled={gameView.status !== 'active' || isMarked || actionState === 'loading'}
-                >
-                  <img src={cell.imageSrc} alt={cell.name} />
-                  <span>{cell.name}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="loteria-actions">
-            <button
-              type="button"
-              className={`button loteria-declare-button ${gameView.canDeclareWin ? 'active' : 'inactive'}`}
-              onClick={onDeclareWin}
-              disabled={!gameView.canDeclareWin || gameView.status !== 'active' || actionState === 'loading'}
-            >
-              Declare Win
-            </button>
-          </div>
-        </section>
-
-        <section className="loteria-called-strip">
-          <h3>Called Cards</h3>
-          <div className="loteria-called-list">
-            {gameView.calledCards.length === 0 && <p className="loteria-subtle">No cards called.</p>}
-            {gameView.calledCards.map((card) => (
-              <article key={card.cardId} className="loteria-called-item">
-                <img src={card.imageSrc} alt={card.name} />
-                <span>{card.name}</span>
-              </article>
-            ))}
-          </div>
-        </section>
+            <div className="loteria-control-stack">
+              <p className="loteria-subtle">Auto draw interval: 4 seconds.</p>
+              <button
+                type="button"
+                className={`button loteria-auto-toggle ${gameView.autoDrawPaused ? 'paused' : 'running'}`}
+                onClick={onToggleAutoDraw}
+                disabled={gameView.status !== 'active'}
+              >
+                {gameView.autoDrawPaused ? 'Resume Auto Draw' : 'Pause Auto Draw'}
+              </button>
+              <button
+                type="button"
+                className={`button loteria-call-button ${currentRole === 'host' ? 'active' : 'inactive'}`}
+                onClick={onDrawNext}
+                disabled={
+                  !isHostController
+                  || gameView.status !== 'active'
+                  || actionState === 'loading'
+                  || gameView.autoDrawPaused
+                }
+              >
+                {isHostController
+                  ? (gameView.autoDrawPaused ? 'Auto draw is paused' : 'Call Next Card')
+                  : 'Host controls card calling'}
+              </button>
+              <button
+                type="button"
+                className={`button loteria-declare-button loteria-declare-button-large ${gameView.canDeclareWin ? 'active' : 'inactive'}`}
+                onClick={onDeclareWin}
+                disabled={!gameView.canDeclareWin || gameView.status !== 'active' || actionState === 'loading'}
+              >
+                Declare Win
+              </button>
+            </div>
+          </section>
+        </div>
 
         {feedback && (
           <p className={`lobby-feedback ${actionState === 'error' ? 'error' : 'success'}`}>
