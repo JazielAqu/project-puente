@@ -174,40 +174,40 @@ function CoLearningPage({ role, onBackHome }) {
 
         {isLearning && (
           <section className="learning-process">
-            <h2>Learning_process</h2>
-            <h3>{lessonHeading}</h3>
-            <p className="co-learning-subtle">{cLSession?.description || ''}</p>
+            <h2>{lessonHeading}</h2>
+            <p className="co-learning-subtle">{cLSession?.description || 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'}</p>
+            <section className="learning-container">
+              <div className="learning-progress-row">
+                <h3>Progress: {completedLines}/{totalLines} lines</h3>
+                <h3>{progressPercent}%</h3>
+              </div>
+              <div className="learning-progress-bar">
+                <div className="learning-progress-fill" style={{ width: `${progressPercent}%` }} />
+              </div>
 
-            <div className="learning-progress-row">
-              <p>Progress: {completedLines}/{totalLines} lines</p>
-              <p>{progressPercent}%</p>
-            </div>
-            <div className="learning-progress-bar">
-              <div className="learning-progress-fill" style={{ width: `${progressPercent}%` }} />
-            </div>
+              <div className={`learning-line-panel ${isActiveTurn ? '' : 'inactive'}`}>
+                <p className="co-learning-subtle-lesson-role">Current speaker: {activeRole}</p>
+                {isActiveTurn ? (
+                  <>
+                    <h2 className="learning-primary-line">{currentLine?.text || ''}</h2>
+                    <button type="button" className="next-button" onClick={onNextTurn}>
+                      Next
+                    </button>
+                  </>
+                ) : (
+                  <p className="learning-waiting-text">Waiting for your turn..</p>
+                )}
+              </div>
 
-            <div className={`learning-line-panel ${isActiveTurn ? '' : 'inactive'}`}>
-              <p className="co-learning-subtle">Current speaker: {activeRole}</p>
-              {isActiveTurn ? (
-                <>
-                  <p className="learning-primary-line">{currentLine?.text || ''}</p>
-                  <button type="button" className="button" onClick={onNextTurn}>
-                    Next
-                  </button>
-                </>
-              ) : (
-                <p className="learning-waiting-text">Waiting for your turn..</p>
-              )}
-            </div>
-
-            <div className="co-learning-actions">
-              <button type="button" className="button" onClick={onChooseAnotherLesson}>
-                Choose Another Lesson
-              </button>
-              <button type="button" className="button" onClick={onEndSession}>
-                End Session
-              </button>
-            </div>
+              <div className="co-learning-actions">
+                <button type="button" className="different-lesson-button" onClick={onChooseAnotherLesson}>
+                  Choose Another Lesson
+                </button>
+                <button type="button" className="end-session-button" onClick={onEndSession}>
+                  End Session
+                </button>
+              </div>
+            </section>
           </section>
         )}
 
@@ -219,13 +219,13 @@ function CoLearningPage({ role, onBackHome }) {
             <div className="co-learning-actions">
               <button
                 type="button"
-                className="button"
+                className="different-lesson-button"
                 onClick={onChooseAnotherLesson}
                 disabled={currentRole !== 'host'}
               >
                 Choose Different Lesson
               </button>
-              <button type="button" className="button" onClick={onEndSession}>
+              <button type="button" className="end-session-button" onClick={onEndSession}>
                 End Session
               </button>
             </div>
