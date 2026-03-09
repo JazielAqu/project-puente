@@ -5,6 +5,7 @@ const BOARD_SIZE = 4;
 const BOARD_CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
 const LOTERIA_BACKEND_AUTH = import.meta.env.VITE_LOTERIA_BACKEND_AUTH === 'true';
 const AUTO_DRAW_INTERVAL_MS = 4000;
+const HOST_USER_ID = 'host_local';
 
 const WIN_MASKS = [
   [0, 1, 2, 3],
@@ -164,9 +165,21 @@ async function postJson(path, body) {
   });
 
   if (!response.ok) {
-    throw new Error(`Request failed (${response.status})`);
+    const error = new Error(`Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
   }
 
+  return response.json();
+}
+
+async function getJson(path) {
+  const response = await fetch(`${PUBLIC_API_URL}${path}`);
+  if (!response.ok) {
+    const error = new Error(`Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 
@@ -237,7 +250,19 @@ function buildNextDrawState(game) {
 
 export async function drawNextLoteriaCard({ gameId, roomId, userId }) {
   const key = roomId || 'loteria-local-room';
-  const game = getOrCreateLoteriaGame({ roomId: key });
+  const callerUserId = userId || HOST_USER_ID;
+  const game = getOrCreateLoteriaGame({ roomId: key, userId: callerUserId });
+  const resolvedGameId = gameId || game.gameId;
+
+  // Frontend safety: never let non-host clients issue call-card writes.
+  if (callerUserId !== HOST_USER_ID) {
+    return syncLoteriaCalledCards({
+      gameId: resolvedGameId,
+      roomId: key,
+      userId: callerUserId,
+    });
+  }
+
   const nextGame = buildNextDrawState(game);
   const shouldSyncCall = Boolean(nextGame.currentCardId && nextGame.status === 'active');
 
@@ -246,26 +271,65 @@ export async function drawNextLoteriaCard({ gameId, roomId, userId }) {
   }
 
   const payload = {
-    userId: userId || 'host_local',
+    userId: callerUserId,
     cardId: nextGame.currentCardId,
     drawIndex: nextGame.calledCardIds.length - 1,
   };
 
-  if (LOTERIA_BACKEND_AUTH) {
-    await postJson(`/api/loteria/games/${encodeURIComponent(gameId || game.gameId)}/call-card`, payload);
+  const callCardPath = `/api/loteria/games/${encodeURIComponent(resolvedGameId)}/call-card`;
+
+  try {
+    await postJson(callCardPath, payload);
+  } catch (error) {
+    // If server rejects stale/non-host calls, immediately sync canonical state.
+    if (error?.status === 403 || error?.status === 409) {
+      return syncLoteriaCalledCards({
+        gameId: resolvedGameId,
+        roomId: key,
+        userId: callerUserId,
+      });
+    }
+    if (LOTERIA_BACKEND_AUTH) {
+      throw error;
+    }
+    // Local-first mode fallback.
     return saveGame(key, nextGame);
   }
 
-  // Local-first mode: keep scaffold responsive even if backend is still stubbed/offline.
-  const savedGame = saveGame(key, nextGame);
-
+  // Keep local state canonical to backend order after each successful write.
   try {
-    await postJson(`/api/loteria/games/${encodeURIComponent(gameId || game.gameId)}/call-card`, payload);
-  } catch (_error) {
-    // Intentionally ignored in local-first mode.
+    return await syncLoteriaCalledCards({
+      gameId: resolvedGameId,
+      roomId: key,
+      userId: callerUserId,
+    });
+  } catch (error) {
+    if (LOTERIA_BACKEND_AUTH) {
+      throw error;
+    }
+    return saveGame(key, nextGame);
   }
+}
 
-  return savedGame;
+export async function syncLoteriaCalledCards({ gameId, roomId, userId }) {
+  const key = roomId || 'loteria-local-room';
+  const game = getOrCreateLoteriaGame({ roomId: key, userId });
+
+  const payload = await getJson(`/api/loteria/games/${encodeURIComponent(gameId || game.gameId)}/calls`);
+  const calledCardIds = Array.isArray(payload.calledCards)
+    ? payload.calledCards
+      .map((entry) => entry.cardId)
+      .filter((cardId) => typeof cardId === 'string' && cardId.length > 0)
+    : [];
+
+  const nextGame = {
+    ...game,
+    status: typeof payload.status === 'string' ? payload.status : game.status,
+    calledCardIds,
+    currentCardId: payload.currentCardId || calledCardIds[calledCardIds.length - 1] || null,
+  };
+
+  return saveGame(key, nextGame);
 }
 
 export function toggleLoteriaAutoDraw({ roomId, paused }) {
