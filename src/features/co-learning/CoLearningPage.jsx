@@ -12,6 +12,7 @@ import {
 import useStore from '../../store/globalStore';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBasketShopping, faUtensils, faCompass } from '@fortawesome/free-solid-svg-icons'
+import CelebrationModal from '../components/CompletionModal'
 
 const lessonIcons = {
   'grocery-store': faBasketShopping,
@@ -104,6 +105,13 @@ function CoLearningPage({ role, onBackHome }) {
     emitEndLesson(sessionCode)
     onBackHome();
   };
+
+  const [showModal, setShowModal] = useState(false)
+
+  // show modal when session becomes finished
+  useEffect(() => {
+      if (isFinished) setShowModal(true)
+  }, [isFinished])
 
   // selectedLesson isn't in cLSession, so we track it locally for the heading.
   // It's display-only and doesn't need to be shared.
@@ -213,27 +221,36 @@ function CoLearningPage({ role, onBackHome }) {
 
         {isFinished && (
           <section className="finished-game">
-            <h2>Finished_game</h2>
-            <p className="finished-message">Congratulations! You completed {lessonHeading}.</p>
+            <h2>Finished Game</h2>
+            <div className="finished-game-card">
+              <p className="finished-message">Congratulations! You completed {lessonHeading}.</p>
 
-            <div className="co-learning-actions">
-              <button
-                type="button"
-                className="different-lesson-button"
-                onClick={onChooseAnotherLesson}
-                disabled={currentRole !== 'host'}
-              >
-                Choose Different Lesson
-              </button>
-              <button type="button" className="end-session-button" onClick={onEndSession}>
-                End Session
-              </button>
+              <div className="co-learning-actions">
+                <button
+                  type="button"
+                  className="different-lesson-button"
+                  onClick={onChooseAnotherLesson}
+                  disabled={currentRole !== 'host'}
+                >
+                  Choose Different Lesson
+                </button>
+                <button type="button" className="end-session-button" onClick={onEndSession}>
+                  End Session
+                </button>
+              </div>
+
+              {currentRole !== 'host' && (
+                <p className="co-learning-subtle">Only the host can start the next lesson.</p>
+              )}
             </div>
-
-            {currentRole !== 'host' && (
-              <p className="co-learning-subtle">Only the host can start the next lesson.</p>
-            )}
           </section>
+        )}
+        {showModal && (
+              <CelebrationModal
+                  title="Congratulations, you finished a lesson!"
+                  onClose={() => setShowModal(false)}
+                  showConfetti={true}
+              />
         )}
       </section>
     </main>

@@ -614,16 +614,94 @@ code {
   font-weight: 600;
 }
 
-/* both games */
+/* both games - completion pop-up */
 
 .finished-game {
-  display: grid;
-  gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  max-width: 70rem;
+  align-self:flex-start;
+}
+
+.finished-game h2 {
+  margin: 0;
+}
+
+.finished-game-card {
+  border: 3px solid rgb(46, 196, 182);
+  border-radius: 16px;
+  padding: 3rem 2.5rem;
+  background: rgb(255, 255, 255);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }
 
 .finished-message {
   margin: 0;
-  font-size: 1.1rem;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  color: rgb(0, 0, 0);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+}
+
+.modal-box {
+  background: rgb(255, 255, 255);
+  border: 3px solid rgb(46, 196, 182);
+  border-radius: 16px;
+  padding: 3rem;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: rgb(114, 114, 114);
+}
+
+.modal-continue-button {
+  border: 3px solid rgb(255, 159, 28);
+  border-radius: 12px;
+  background: white;
+  color: rgb(255, 159, 28);
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  padding: 0.75rem 3rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
 }
 
 /* loteria game */
