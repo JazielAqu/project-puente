@@ -709,6 +709,7 @@ code {
 .loteria-card {
   display: grid;
   gap: 1rem;
+  min-height: calc(100vh - 6rem);
 }
 
 .loteria-header-row {
@@ -718,39 +719,73 @@ code {
   gap: 1rem;
 }
 
+.loteria-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.15fr) minmax(280px, 1.15fr) minmax(220px, 1fr);
+  gap: 1rem;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.loteria-panel {
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 1rem;
+  min-height: 0;
+}
+
+.loteria-panel-header h2,
+.loteria-panel-header h3,
+.loteria-board-panel h2 {
+  margin: 0;
+}
+
+.loteria-panel-header {
+  display: grid;
+  gap: 0.25rem;
+}
+
 .loteria-subtle {
   margin: 0.25rem 0 0;
   color: #475569;
+  font-size: 0.92rem;
+}
+
+.loteria-left-rail {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
 }
 
 .loteria-current-card {
-  border: 1px solid #bfdbfe;
-  border-radius: 14px;
   background: #f8fbff;
-  padding: 1rem;
   display: grid;
   gap: 0.7rem;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
-.loteria-current-card-row {
-  display: flex;
-  gap: 0.8rem;
-  align-items: center;
-  flex-wrap: wrap;
+.loteria-empty-state {
+  display: grid;
+  place-items: center;
+  min-height: 0;
 }
 
 .loteria-current-card-box {
-  width: min(220px, 100%);
+  width: 100%;
   border: 1px solid #bfdbfe;
   border-radius: 12px;
   background: #ffffff;
   padding: 0.7rem;
   display: grid;
   gap: 0.5rem;
+  min-height: 0;
 }
 
 .loteria-current-card-box img {
   width: 100%;
+  max-height: min(24vh, 240px);
   aspect-ratio: 1 / 1;
   object-fit: contain;
   border-radius: 8px;
@@ -761,15 +796,37 @@ code {
   margin: 0;
   font-weight: 600;
   text-align: center;
+  font-size: 1rem;
 }
 
-.loteria-call-button {
-  width: 100%;
+.loteria-placeholder-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.loteria-placeholder-box {
+  border: 1px dashed #93c5fd;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef6ff 100%);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  min-height: 0;
+}
+
+.loteria-placeholder-box img {
+  width: min(100%, 180px);
+  max-height: 18vh;
+  object-fit: contain;
+  opacity: 0.72;
 }
 
 .loteria-auto-toggle {
-  align-self: stretch;
   min-height: 44px;
+  width: 100%;
+  max-height: 52px;
+  align-self: start;
 }
 
 .loteria-auto-toggle.running {
@@ -784,6 +841,13 @@ code {
   border-color: #ef4444;
   color: #991b1b;
   font-weight: 700;
+}
+
+.loteria-call-button {
+  width: 100%;
+  min-height: 44px;
+  max-height: 52px;
+  align-self: start;
 }
 
 .loteria-call-button.inactive {
@@ -802,13 +866,17 @@ code {
 
 .loteria-board-panel {
   display: grid;
+  grid-column: 2 / 4;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 0.8rem;
+  min-height: 0;
 }
 
 .loteria-board-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.6rem;
+  align-content: stretch;
 }
 
 .loteria-cell {
@@ -817,12 +885,15 @@ code {
   background: #ffffff;
   padding: 0.45rem;
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 0.3rem;
   cursor: pointer;
+  min-height: 0;
 }
 
 .loteria-cell img {
   width: 100%;
+  max-height: min(14vh, 140px);
   aspect-ratio: 1 / 1;
   object-fit: contain;
   border-radius: 8px;
@@ -830,10 +901,11 @@ code {
 }
 
 .loteria-cell span {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
   text-align: center;
   color: #334155;
+  line-height: 1.2;
 }
 
 .loteria-cell.called {
@@ -851,9 +923,19 @@ code {
   opacity: 0.92;
 }
 
-.loteria-actions {
-  display: flex;
-  justify-content: flex-end;
+.loteria-actions-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+}
+
+.loteria-control-stack {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 0.75rem;
+  min-height: 0;
+  height: 100%;
 }
 
 .loteria-declare-button.active {
@@ -870,60 +952,60 @@ code {
   cursor: not-allowed;
 }
 
-.loteria-called-strip {
-  border: 1px solid #bfdbfe;
-  border-radius: 14px;
-  background: #ffffff;
-  padding: 1rem;
-}
-
-.loteria-called-strip h3 {
-  margin: 0 0 0.5rem;
-}
-
-.loteria-called-list {
+.loteria-declare-button-large {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-  gap: 0.5rem;
+  place-items: center;
+  height: 100%;
+  min-height: 0;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  font-weight: 900;
 }
 
-.loteria-called-item {
-  border: 1px solid #dbeafe;
-  border-radius: 10px;
-  background: #f8fbff;
-  padding: 0.4rem;
-  display: grid;
-  gap: 0.25rem;
+@media (max-width: 1200px) {
+  .loteria-layout {
+    grid-template-columns: minmax(220px, 1fr) minmax(260px, 1fr) minmax(220px, 1fr);
+  }
+
+  .loteria-left-rail {
+    grid-column: 1;
+  }
+
+  .loteria-board-panel {
+    grid-column: 2;
+  }
+
+  .loteria-actions-panel {
+    grid-column: 3;
+  }
 }
 
-.loteria-called-item img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  border-radius: 6px;
-  background: #ffffff;
-}
-
-.loteria-called-item span {
-  font-size: 0.72rem;
-  text-align: center;
-  color: #334155;
-}
-
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .loteria-header-row {
     flex-direction: column;
   }
 
-  .loteria-current-card-row {
-    align-items: stretch;
+  .loteria-layout {
+    grid-template-columns: 1fr;
   }
 
-  .loteria-auto-toggle {
-    width: 100%;
+  .loteria-left-rail,
+  .loteria-board-panel,
+  .loteria-actions-panel {
+    grid-column: auto;
   }
 
   .loteria-board-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loteria-card {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .loteria-declare-button-large {
+    min-height: 180px;
+    height: auto;
   }
 }
