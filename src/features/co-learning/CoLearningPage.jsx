@@ -23,6 +23,7 @@ const lessonIcons = {
 function CoLearningPage({ role, onBackHome }) {
   const cLSession = useStore((s) => s.cLSession);
   const gameData = useStore((s) => s.gameData);
+  const usersList = useStore((s) => s.gameData?.users ?? []);
 
   const currentRole = role === 'participant' ? 'participant' : 'host';
 
@@ -107,11 +108,19 @@ function CoLearningPage({ role, onBackHome }) {
   };
 
   const [showModal, setShowModal] = useState(false)
+  const [aloneInLobby, setAloneInLobby] = useState(false)
 
   // show modal when session becomes finished
   useEffect(() => {
       if (isFinished) setShowModal(true)
   }, [isFinished])
+
+  // show modal when user is alone in lobby
+  useEffect(() => {
+    if (usersList.length === 1) {
+      setAloneInLobby(true);
+    }
+  }, [usersList])
 
   // selectedLesson isn't in cLSession, so we track it locally for the heading.
   // It's display-only and doesn't need to be shared.
@@ -207,14 +216,16 @@ function CoLearningPage({ role, onBackHome }) {
                 )}
               </div>
 
-              <div className="co-learning-actions">
-                <button type="button" className="different-lesson-button" onClick={onChooseAnotherLesson}>
-                  Choose Another Lesson
-                </button>
-                <button type="button" className="end-session-button" onClick={onEndSession}>
-                  End Session
-                </button>
-              </div>
+              {currentRole == 'host' && (
+                <div className="co-learning-actions">
+                  <button type="button" className="different-lesson-button" onClick={onChooseAnotherLesson}>
+                    Choose Another Lesson
+                  </button>
+                  <button type="button" className="end-session-button" onClick={onEndSession}>
+                    End Session
+                  </button>
+                </div>
+              )}
             </section>
           </section>
         )}
@@ -253,6 +264,24 @@ function CoLearningPage({ role, onBackHome }) {
               />
         )}
       </section>
+      {aloneInLobby && (
+          <div className="modal-overlay">
+            <div className="modal-card">
+              <h2>Your partner has left :(</h2>
+              <p>It looks like the other player has disconnected.</p>
+              <button
+                type="button"
+                className="end-session-button"
+                onClick={() => {
+                  setAloneInLobby(false);
+                  onBackHome();
+                }}
+              >
+                Back to Home
+              </button>
+            </div>
+          </div>
+        )}
     </main>
   );
 }
