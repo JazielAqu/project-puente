@@ -27,6 +27,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
       ? START_COUNTDOWN_SECONDS
       : 0
   ));
+  const [didInitialSync, setDidInitialSync] = useState(false);
   const autoDrawInFlightRef = useRef(false);
 
   const calledCount = gameView.calledCardIds.length;
@@ -47,6 +48,34 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   const refreshView = () => {
     setGameView(getLoteriaView({ roomId: effectiveRoomId, userId: effectiveUserId }));
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    setDidInitialSync(false);
+
+    const runInitialSync = async () => {
+      try {
+        await syncLoteriaCalledCards({
+          gameId: gameView.gameId,
+          roomId: effectiveRoomId,
+          userId: effectiveUserId,
+        });
+      } catch (_error) {
+        // Keep page usable even if initial sync is temporarily unavailable.
+      } finally {
+        if (!cancelled) {
+          refreshView();
+          setDidInitialSync(true);
+        }
+      }
+    };
+
+    runInitialSync();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [effectiveRoomId, effectiveUserId, gameView.gameId]);
 
   useEffect(() => {
     if (gameView.status !== 'active' || gameView.calledCardIds.length > 0) {
@@ -70,7 +99,13 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   }, [startCountdown]);
 
   useEffect(() => {
-    if (!isHostController || gameView.status !== 'active' || gameView.autoDrawPaused || startCountdown > 0) {
+    if (
+      !didInitialSync
+      || !isHostController
+      || gameView.status !== 'active'
+      || gameView.autoDrawPaused
+      || startCountdown > 0
+    ) {
       return undefined;
     }
 
@@ -98,6 +133,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
     };
   }, [
     isHostController,
+    didInitialSync,
     effectiveRoomId,
     effectiveUserId,
     gameView.autoDrawIntervalMs,
@@ -136,7 +172,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   }, [isHostController, effectiveRoomId, effectiveUserId, gameView.gameId, gameView.status]);
 
   const onDrawNext = async () => {
-    if (!isHostController || actionState === 'loading' || startCountdown > 0) return;
+    if (!didInitialSync || !isHostController || actionState === 'loading' || startCountdown > 0) return;
 
     setActionState('loading');
     setFeedback('');
@@ -157,7 +193,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   };
 
   const onToggleAutoDraw = () => {
-    if (!isHostController || gameView.status !== 'active' || startCountdown > 0) return;
+    if (!didInitialSync || !isHostController || gameView.status !== 'active' || startCountdown > 0) return;
     toggleLoteriaAutoDraw({
       roomId: effectiveRoomId,
       paused: !gameView.autoDrawPaused,
@@ -298,7 +334,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
                 type="button"
                 className={`button loteria-auto-toggle ${gameView.autoDrawPaused ? 'paused' : 'running'}`}
                 onClick={onToggleAutoDraw}
-                disabled={gameView.status !== 'active' || startCountdown > 0}
+                disabled={!didInitialSync || gameView.status !== 'active' || startCountdown > 0}
               >
                 {gameView.autoDrawPaused ? 'Resume Auto Draw' : 'Pause Auto Draw'}
               </button>
@@ -308,6 +344,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
                 onClick={onDrawNext}
                 disabled={
                   !isHostController
+                  || !didInitialSync
                   || gameView.status !== 'active'
                   || actionState === 'loading'
                   || startCountdown > 0
