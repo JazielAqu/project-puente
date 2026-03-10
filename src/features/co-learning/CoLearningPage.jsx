@@ -23,7 +23,7 @@ const lessonIcons = {
 function CoLearningPage({ role, onBackHome }) {
   const cLSession = useStore((s) => s.cLSession);
   const gameData = useStore((s) => s.gameData);
-  const usersList = useStore((s) => s.gameData?.usersList ?? []);
+  const usersList = useStore((s) => s.gameData?.users ?? []);
 
   const currentRole = role === 'participant' ? 'participant' : 'host';
 
