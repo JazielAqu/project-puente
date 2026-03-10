@@ -75,14 +75,66 @@ function shuffledCardIds() {
   return ids;
 }
 
-function boardCardIdsFromDeck(deckCardIds) {
-  return deckCardIds.slice(0, BOARD_CELL_COUNT);
+function hashString(value) {
+  let hash = 2166136261;
+  const text = String(value || '');
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), state | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleWithRandom(items, randomFn) {
+  const next = [...items];
+  for (let index = next.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(randomFn() * (index + 1));
+    const current = next[index];
+    next[index] = next[swapIndex];
+    next[swapIndex] = current;
+  }
+  return next;
+}
+
+function sameBoardLayout(first, second) {
+  if (!Array.isArray(first) || !Array.isArray(second) || first.length !== second.length) return false;
+  for (let index = 0; index < first.length; index += 1) {
+    if (first[index] !== second[index]) return false;
+  }
+  return true;
+}
+
+function boardCardIdsFromDeck(deckCardIds, userId, existingBoards = []) {
+  const baseBoard = deckCardIds.slice(0, BOARD_CELL_COUNT);
+  if (baseBoard.length <= 1) return baseBoard;
+
+  const seed = hashString(`${userId || 'guest_local'}:${baseBoard.join('|')}`);
+  const random = seededRandom(seed);
+  let candidate = shuffleWithRandom(baseBoard, random);
+
+  const hasDuplicateLayout = existingBoards.some((board) => sameBoardLayout(board, candidate));
+  if (hasDuplicateLayout) {
+    const offset = (seed % (candidate.length - 1)) + 1;
+    candidate = candidate.map((_, index) => candidate[(index + offset) % candidate.length]);
+  }
+
+  return candidate;
 }
 
 function createInitialGame({ roomId, userId }) {
   const playerId = userId || 'guest_local';
   const deckCardIds = shuffledCardIds();
-  const boardCardIds = boardCardIdsFromDeck(deckCardIds);
+  const boardCardIds = boardCardIdsFromDeck(deckCardIds, playerId);
 
   return {
     gameId: `game_${roomId || 'local'}`,
@@ -120,7 +172,8 @@ function saveGame(roomId, game) {
 function ensureUserBoard(game, userId) {
   const playerId = userId || 'guest_local';
   if (game.boardsByUser[playerId]) return game;
-  const boardCardIds = boardCardIdsFromDeck(game.deckCardIds || shuffledCardIds());
+  const existingBoards = Object.values(game.boardsByUser || {});
+  const boardCardIds = boardCardIdsFromDeck(game.deckCardIds || shuffledCardIds(), playerId, existingBoards);
 
   return {
     ...game,
