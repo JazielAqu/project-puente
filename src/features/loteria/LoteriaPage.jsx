@@ -325,7 +325,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
                     disabled={gameView.status !== 'active' || isMarked || actionState === 'loading'}
                   >
                     <img src={cell.imageSrc} alt={cell.name} />
-                    <span><p>{cell.name}</p></span>
+                    <span>{cell.name}</span>
                   </button>
                 );
               })}

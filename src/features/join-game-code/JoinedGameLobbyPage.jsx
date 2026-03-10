@@ -32,7 +32,7 @@ function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode,
   const gameCode = String(gameData?.code ?? routeGameCode ?? '-----');
   const resolvedRoomId = roomId || gameData?.roomID || '';
   const maxPlayers = gameData?.max ?? (gameType === 'loteria' ? 8 : 2);
-  const players = gameData?.users
+  const players = normalizePlayers(gameData?.users);
   const playerCount = players.length;
   const lobbyStatus = gameData?.status ?? 'waiting';
   const useLocalLobbySync = Boolean(gameData?.localMode);
@@ -142,7 +142,7 @@ function JoinedGameLobbyPage({ gameType: routeGameType, gameCode: routeGameCode,
           </div>
           <ul>
             {players.map((player) => (
-              <li key={player.id}>{player.name}</li>
+              <li key={player.userId}>{player.displayName}</li>
             ))}
           </ul>
         </section>
