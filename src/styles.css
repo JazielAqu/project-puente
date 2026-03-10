@@ -49,7 +49,7 @@ p{
   padding-top: 3rem;
 }
 
-/* Home Page */
+/* ─── Home Page ──────────────────────────────────────────── */
 
 .hero-section {
   height: 95vh;
@@ -137,7 +137,8 @@ p{
   cursor: pointer;
 }
 
-/* Lobby Screens */
+/* ─── Lobby Screens ──────────────────────────────────────── */
+
 code {
   background: #eef2ff;
   border-radius: 4px;
@@ -191,7 +192,7 @@ code {
 
 .join-form input {
   width: 100%;
-  border: 2px solid rgb(200, 200, 200);  /* lighter default border */
+  border: 2px solid rgb(200, 200, 200);
   border-radius: 8px;
   padding: 1rem;
   font-family: "Nunito", sans-serif;
@@ -362,7 +363,8 @@ code {
   color: #b91c1c;
 }
 
-/* lesson styles */
+/* ─── Co-Learning: Lesson Selection ─────────────────────── */
+
 .co-learning-selection {
   display: flex;
   flex-direction: column;
@@ -432,7 +434,6 @@ code {
 .lesson-card-image {
   background-color: rgb(203,243,240);
   border-radius: 10px;
-  padding: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -466,7 +467,8 @@ code {
   margin-top: 0.55rem;
 }
 
-/* participant view */
+/* ─── Co-Learning: Participant Waiting ───────────────────── */
+
 .co-learning-waiting {
   border: 1px dashed rgb(46, 196, 182);
   border-radius: 12px;
@@ -476,7 +478,7 @@ code {
   margin-top: 0.75rem;
 }
 
-/* actual co-learning lesson interface */
+/* ─── Co-Learning: Active Lesson ─────────────────────────── */
 
 .learning-process {
   gap: .8rem;
@@ -519,7 +521,7 @@ code {
   border: 1px solid rgb(46, 196, 182);
   background: rgb(203,243,240);
   overflow: hidden;
-  margin-bottom:  1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .learning-progress-fill {
@@ -563,7 +565,7 @@ code {
   font-family: "Nunito", sans-serif;
   align-items: center;
   width: fit-content;
-  padding: 15px 60px 15px 60px;
+  padding: 15px 60px;
   border-radius: 12px;
   margin-top: 1rem;
   margin-bottom: 2rem;
@@ -614,7 +616,7 @@ code {
   font-weight: 600;
 }
 
-/* both games - completion pop-up */
+/* ─── Finished Game ──────────────────────────────────────── */
 
 .finished-game {
   display: flex;
@@ -622,7 +624,8 @@ code {
   gap: 2rem;
   width: 100%;
   max-width: 70rem;
-  align-self:flex-start;
+  align-self: center;
+  align-items: flex-start;
 }
 
 .finished-game h2 {
@@ -637,6 +640,7 @@ code {
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  width: 100%;
 }
 
 .finished-message {
@@ -646,6 +650,8 @@ code {
   font-size: 24px;
   color: rgb(0, 0, 0);
 }
+
+/* ─── Modals (shared) ────────────────────────────────────── */
 
 .modal-overlay {
   position: fixed;
@@ -704,11 +710,117 @@ code {
   margin-top: 0.5rem;
 }
 
-/* loteria game */
+/* ─── Rules Modal ────────────────────────────────────────── */
+
+.rules-modal-box {
+  background: white;
+  border: 4px solid rgb(46, 196, 182);
+  border-radius: 20px;
+  width: 380px;
+  text-align: center;
+  position: relative;
+  z-index: 101;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.rules-modal-header {
+  background: rgb(255, 159, 28);
+  padding: 1rem 2rem;
+}
+
+.rules-modal-header h2 {
+  margin: 0;
+  color: white;
+  font-size: 28px;
+  letter-spacing: 0.1em;
+}
+
+.rules-modal-body {
+  background: rgb(46, 196, 182);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.rules-board-preview {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  grid-template-rows: repeat(4, 44px);
+  gap: 6px;
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.rules-cell {
+  background: rgb(220, 220, 220);
+  border-radius: 8px;
+}
+
+.rules-cell-marked {
+  background: rgb(255, 159, 28);
+}
+
+.rules-main-text {
+  margin: 0;
+  color: rgb(255, 159, 28);
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.rules-sub-text {
+  margin: 0;
+  background: white;
+  color: rgb(46, 196, 182);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 4px 16px;
+  border-radius: 20px;
+}
+
+.rules-countdown-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: white;
+  border: 4px solid rgb(255, 159, 28);
+  color: rgb(255, 159, 28);
+  font-family: "Nunito", sans-serif;
+  font-weight: 900;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.rules-close-button {
+  display: block;
+  width: 100%;
+  padding: 1rem;
+  background: white;
+  border: none;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  cursor: pointer;
+  color: rgb(46, 196, 182);
+}
+
+.rules-close-button:hover {
+  background: rgb(240, 255, 253);
+}
+
+/* ─── Lotería Game ───────────────────────────────────────── */
 
 .loteria-card {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
   min-height: calc(100vh - 6rem);
 }
 
@@ -719,6 +831,14 @@ code {
   gap: 1rem;
 }
 
+.loteria-header-row h1 {
+  margin: 0;
+}
+
+.loteria-header-row .loteria-subtle {
+  margin: 0;
+}
+
 .loteria-layout {
   display: grid;
   grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.15fr) minmax(280px, 1.15fr) minmax(220px, 1fr);
@@ -727,30 +847,36 @@ code {
   flex: 1 1 auto;
 }
 
+/* ─── Lotería Panels ─────────────────────────────────────── */
+
 .loteria-panel {
-  border: 1px solid #bfdbfe;
+  border: 2px solid rgb(203, 243, 240);
   border-radius: 14px;
-  background: #ffffff;
+  background: rgb(255, 255, 255);
   padding: 1rem;
   min-height: 0;
 }
 
 .loteria-panel-header h2,
-.loteria-panel-header h3,
-.loteria-board-panel h2 {
+.loteria-panel-header h3 {
   margin: 0;
 }
 
 .loteria-panel-header {
   display: grid;
   gap: 0.25rem;
+  margin-bottom: 0.75rem;
 }
 
 .loteria-subtle {
   margin: 0.25rem 0 0;
-  color: #475569;
-  font-size: 0.92rem;
+  color: rgb(114, 114, 114);
+  font-size: 16px;
+  font-weight: 700;
+  font-family: "Nunito", sans-serif;
 }
+
+/* ─── Lotería Left Rail ──────────────────────────────────── */
 
 .loteria-left-rail {
   display: grid;
@@ -759,8 +885,13 @@ code {
   min-height: 0;
 }
 
+/* ─── Current Card ───────────────────────────────────────── */
+
 .loteria-current-card {
-  background: #f8fbff;
+  border: 2px solid rgb(46, 196, 182);
+  border-radius: 14px;
+  background: white;
+  padding: 1rem;
   display: grid;
   gap: 0.7rem;
   grid-template-rows: auto minmax(0, 1fr);
@@ -774,9 +905,9 @@ code {
 
 .loteria-current-card-box {
   width: 100%;
-  border: 1px solid #bfdbfe;
+  border: 1.5px solid rgb(220, 220, 220);
   border-radius: 12px;
-  background: #ffffff;
+  background: rgb(248, 248, 248);
   padding: 0.7rem;
   display: grid;
   gap: 0.5rem;
@@ -789,26 +920,30 @@ code {
   aspect-ratio: 1 / 1;
   object-fit: contain;
   border-radius: 8px;
-  background: #eff6ff;
+  background: transparent;
 }
 
 .loteria-current-card-box p {
   margin: 0;
-  font-weight: 600;
+  font-weight: 800;
   text-align: center;
-  font-size: 1rem;
+  font-size: 1.1rem;
+  color: rgb(0, 0, 0);
 }
+
+/* ─── Placeholder Panel ──────────────────────────────────── */
 
 .loteria-placeholder-panel {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0.75rem;
+  border: 2px solid rgb(46, 196, 182);
 }
 
 .loteria-placeholder-box {
-  border: 1px dashed #93c5fd;
+  border: 1.5px solid rgb(220, 220, 220);
   border-radius: 12px;
-  background: linear-gradient(180deg, #f8fbff 0%, #eef6ff 100%);
+  background: rgb(248, 248, 248);
   display: grid;
   place-items: center;
   padding: 1rem;
@@ -822,47 +957,7 @@ code {
   opacity: 0.72;
 }
 
-.loteria-auto-toggle {
-  min-height: 44px;
-  width: 100%;
-  max-height: 52px;
-  align-self: start;
-}
-
-.loteria-auto-toggle.running {
-  background: #dcfce7;
-  border-color: #22c55e;
-  color: #166534;
-  font-weight: 700;
-}
-
-.loteria-auto-toggle.paused {
-  background: #fee2e2;
-  border-color: #ef4444;
-  color: #991b1b;
-  font-weight: 700;
-}
-
-.loteria-call-button {
-  width: 100%;
-  min-height: 44px;
-  max-height: 52px;
-  align-self: start;
-}
-
-.loteria-call-button.inactive {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
-  color: #475569;
-  cursor: not-allowed;
-}
-
-.loteria-call-button.active {
-  background: #fef3c7;
-  border-color: #f59e0b;
-  color: #92400e;
-  font-weight: 700;
-}
+/* ─── Board Panel ────────────────────────────────────────── */
 
 .loteria-board-panel {
   display: grid;
@@ -870,25 +965,36 @@ code {
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0.8rem;
   min-height: 0;
+  border: 2px solid rgb(46, 196, 182);
+  border-radius: 14px;
+  background: white;
+  padding: 1rem;
 }
 
 .loteria-board-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
+  gap: 0.5rem;
   align-content: stretch;
 }
 
 .loteria-cell {
-  border: 1px solid #bfdbfe;
+  border: 1.5px solid rgb(220, 220, 220);
   border-radius: 12px;
-  background: #ffffff;
-  padding: 0.45rem;
+  background: rgb(255, 255, 255);
+  padding: 0.5rem;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  gap: 0.3rem;
+  gap: 0.4rem;
   cursor: pointer;
   min-height: 0;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.loteria-cell:hover:not(:disabled) {
+  transform: scale(1.03);
+  border-color: rgb(46, 196, 182);
+  box-shadow: 0 2px 10px rgba(46, 196, 182, 0.2);
 }
 
 .loteria-cell img {
@@ -897,25 +1003,35 @@ code {
   aspect-ratio: 1 / 1;
   object-fit: contain;
   border-radius: 8px;
-  background: #f8fbff;
+  background: rgb(245, 245, 245);
 }
 
 .loteria-cell span {
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: "Nunito", sans-serif;
   text-align: center;
-  color: #334155;
+  color: rgb(51, 65, 85);
   line-height: 1.2;
 }
 
+/* .called intentionally has NO visual change — don't reveal which cards were drawn */
 .loteria-cell.called {
-  border-color: #93c5fd;
-  background: #eff6ff;
+  border-color: rgb(203, 243, 240);
+  background: rgb(255, 255, 255);
 }
 
 .loteria-cell.marked {
-  border-color: #34d399;
-  background: #d1fae5;
+  border-color: rgb(46, 196, 182);
+  background: rgb(46, 196, 182);
+}
+
+.loteria-cell.marked span {
+  color: white;
+}
+
+.loteria-cell.marked img {
+  background: rgb(46, 196, 182);
 }
 
 .loteria-cell:disabled {
@@ -923,43 +1039,166 @@ code {
   opacity: 0.92;
 }
 
+/* ─── Actions Panel ──────────────────────────────────────── */
+
 .loteria-actions-panel {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
   min-height: 0;
+  border: 2px solid rgb(46, 196, 182);
+  border-radius: 14px;
+  background: white;
+  padding: 1rem;
 }
 
 .loteria-control-stack {
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
-  min-height: 0;
-  height: 100%;
+  flex: 1;
 }
 
-.loteria-declare-button.active {
-  background: #dcfce7;
-  border-color: #22c55e;
-  color: #166534;
+/* Status box */
+.loteria-status-box {
+  background: rgb(230, 252, 251);
+  border: 2px solid rgb(46, 196, 182);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.loteria-status-number {
+  font-family: "Nunito", sans-serif;
+  font-weight: 900;
+  font-size: 36px;
+  color: rgb(46, 196, 182);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.loteria-status-label {
+  font-family: "Nunito", sans-serif;
   font-weight: 700;
+  font-size: 14px;
+  color: rgb(46, 196, 182);
+  line-height: 1.3;
 }
 
-.loteria-declare-button.inactive {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
-  color: #475569;
+/* Auto draw toggle — override .button base class */
+.loteria-auto-toggle {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  border: 3px solid;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.loteria-auto-toggle.running {
+  background: rgb(232, 245, 233);
+  border-color: rgb(74, 222, 128);
+  color: rgb(22, 163, 74);
+}
+
+.loteria-auto-toggle.paused {
+  background: rgb(230, 252, 251);
+  border-color: rgb(46, 196, 182);
+  color: rgb(20, 140, 120);
+}
+
+/* Call Next Card — override .button base class */
+.loteria-call-button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  border: 3px solid;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.loteria-call-button.inactive {
+  background: rgb(255, 248, 225);
+  border-color: rgb(255, 191, 105);
+  color: rgb(234, 88, 12);
   cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.loteria-call-button.active {
+  background: rgb(255, 248, 225);
+  border-color: rgb(255, 191, 105);
+  color: rgb(234, 88, 12);
+}
+
+/* ¡Lotería! declare button — fills remaining space */
+.loteria-declare-button {
+  border-radius: 12px;
+  font-family: "Nunito", sans-serif;
+  cursor: pointer;
+  border: 4px solid;
+  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+  flex: 1;
+  min-height: 100px;
 }
 
 .loteria-declare-button-large {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  min-height: 0;
-  font-size: clamp(1.3rem, 2vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
   font-weight: 900;
+  letter-spacing: 0.06em;
 }
+
+.loteria-declare-button.active {
+  background: rgb(255, 159, 28);
+  border-color: rgb(255, 191, 105);
+  color: white;
+  box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.1);
+}
+
+.loteria-declare-button.active:hover {
+  background: rgb(255, 170, 51);
+}
+
+.loteria-declare-button.can-win {
+  background: rgb(46, 196, 182);
+  border-color: rgb(31, 157, 145);
+  color: white;
+  animation: loteria-pulse 1.2s infinite;
+}
+
+.loteria-declare-button.inactive {
+  background: rgb(241, 243, 245);
+  border-color: rgb(233, 236, 239);
+  color: rgb(173, 181, 189);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@keyframes loteria-pulse {
+  0%, 100% { box-shadow: 0 6px 0 0 rgba(0,0,0,0.1); }
+  50% { box-shadow: 0 6px 20px 0 rgba(46, 196, 182, 0.8); }
+}
+
+/* ─── Responsive ─────────────────────────────────────────── */
 
 @media (max-width: 1200px) {
   .loteria-layout {
