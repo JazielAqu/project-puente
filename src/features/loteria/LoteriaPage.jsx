@@ -9,6 +9,8 @@ import {
 } from './services';
 import loteriaLogo from '../../assets/graphics/home-page/loteria_logo.png';
 
+const START_COUNTDOWN_SECONDS = 8;
+
 function LoteriaPage({ roomId, role, userId, onBackHome }) {
   const effectiveRoomId = roomId || 'loteria-local-room';
   const currentRole = role === 'participant' ? 'participant' : 'host';
@@ -20,6 +22,11 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   );
   const [feedback, setFeedback] = useState('');
   const [actionState, setActionState] = useState('idle');
+  const [startCountdown, setStartCountdown] = useState(() => (
+    gameView.status === 'active' && gameView.calledCardIds.length === 0
+      ? START_COUNTDOWN_SECONDS
+      : 0
+  ));
   const autoDrawInFlightRef = useRef(false);
 
   const calledCount = gameView.calledCardIds.length;
@@ -42,7 +49,30 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   };
 
   useEffect(() => {
-    if (!isHostController || gameView.status !== 'active' || gameView.autoDrawPaused) return undefined;
+    if (gameView.status !== 'active' || gameView.calledCardIds.length > 0) {
+      setStartCountdown(0);
+      return;
+    }
+
+    setStartCountdown((current) => (current > 0 ? current : START_COUNTDOWN_SECONDS));
+  }, [gameView.calledCardIds.length, gameView.status]);
+
+  useEffect(() => {
+    if (startCountdown <= 0) return undefined;
+
+    const timerId = window.setInterval(() => {
+      setStartCountdown((current) => (current <= 1 ? 0 : current - 1));
+    }, 1000);
+
+    return () => {
+      window.clearInterval(timerId);
+    };
+  }, [startCountdown]);
+
+  useEffect(() => {
+    if (!isHostController || gameView.status !== 'active' || gameView.autoDrawPaused || startCountdown > 0) {
+      return undefined;
+    }
 
     const intervalMs = gameView.autoDrawIntervalMs || 4000;
     const timerId = window.setInterval(async () => {
@@ -74,6 +104,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
     gameView.autoDrawPaused,
     gameView.gameId,
     gameView.status,
+    startCountdown,
   ]);
 
   useEffect(() => {
@@ -105,7 +136,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   }, [isHostController, effectiveRoomId, effectiveUserId, gameView.gameId, gameView.status]);
 
   const onDrawNext = async () => {
-    if (!isHostController || actionState === 'loading') return;
+    if (!isHostController || actionState === 'loading' || startCountdown > 0) return;
 
     setActionState('loading');
     setFeedback('');
@@ -126,7 +157,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
   };
 
   const onToggleAutoDraw = () => {
-    if (!isHostController || gameView.status !== 'active') return;
+    if (!isHostController || gameView.status !== 'active' || startCountdown > 0) return;
     toggleLoteriaAutoDraw({
       roomId: effectiveRoomId,
       paused: !gameView.autoDrawPaused,
@@ -256,12 +287,18 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
             </div>
 
             <div className="loteria-control-stack">
-              <p className="loteria-subtle">Auto draw interval: 4 seconds.</p>
+              {startCountdown > 0 ? (
+                <p className="loteria-subtle">
+                  {startCountdown} second{startCountdown === 1 ? '' : 's'} before game starts...
+                </p>
+              ) : (
+                <p className="loteria-subtle">Auto draw interval: 4 seconds.</p>
+              )}
               <button
                 type="button"
                 className={`button loteria-auto-toggle ${gameView.autoDrawPaused ? 'paused' : 'running'}`}
                 onClick={onToggleAutoDraw}
-                disabled={gameView.status !== 'active'}
+                disabled={gameView.status !== 'active' || startCountdown > 0}
               >
                 {gameView.autoDrawPaused ? 'Resume Auto Draw' : 'Pause Auto Draw'}
               </button>
@@ -273,11 +310,16 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
                   !isHostController
                   || gameView.status !== 'active'
                   || actionState === 'loading'
+                  || startCountdown > 0
                   || gameView.autoDrawPaused
                 }
               >
                 {isHostController
-                  ? (gameView.autoDrawPaused ? 'Auto draw is paused' : 'Call Next Card')
+                  ? (
+                    startCountdown > 0
+                      ? `Game starts in ${startCountdown}s`
+                      : (gameView.autoDrawPaused ? 'Auto draw is paused' : 'Call Next Card')
+                  )
                   : 'Host controls card calling'}
               </button>
               <button
