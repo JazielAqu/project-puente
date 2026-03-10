@@ -16,6 +16,24 @@ function normalizeGameType(value) {
   return '';
 }
 
+function normalizePlayers(users) {
+  if (!Array.isArray(users)) return [];
+
+  return users.map((user, index) => {
+    if (typeof user === 'string') {
+      return {
+        userId: user || `user_${index + 1}`,
+        displayName: user || `Player ${index + 1}`,
+      };
+    }
+
+    return {
+      userId: user?.userId || user?.id || `user_${index + 1}`,
+      displayName: user?.displayName || user?.name || `Player ${index + 1}`,
+    };
+  });
+}
+
 function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }) {
   const gameData = useStore((s) => s.gameData);
   const setGameData = useStore((s) => s.setGameData);
@@ -32,7 +50,7 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
     : gameType === 'loteria'
       ? 8
       : 2;
-  const users = hasMatchingGameData ? gameData?.users ?? [] : [];
+  const users = hasMatchingGameData ? normalizePlayers(gameData?.users) : [];
   const playerCount = users.length;
   const hasEnoughPlayers = playerCount > 1;
   const canStart = hasEnoughPlayers || Boolean(hasMatchingGameData && gameData?.localMode);
@@ -197,8 +215,8 @@ function StartGameLobbyPage({ gameType: routeGameType, onBackHome, onEnterGame }
             <h2>({playerCount}/{maxPlayers})</h2>
           </div>
           <ul>
-            {users.map((userId) => (
-              <li key={userId.id}>{userId.name}</li>
+            {users.map((user) => (
+              <li key={user.userId}>{user.displayName}</li>
             ))}
           </ul>
         </section>

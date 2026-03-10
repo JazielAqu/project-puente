@@ -10,9 +10,9 @@ function HomePage({
   socket,
 }) {
   return (
-    <main>
+    <main className="home-page">
       <section className="hero-section">
-        <img src={puenteLogo}/>
+        <img src={puenteLogo} alt="Puente logo" />
         <h1>Welcome to Puente</h1>
         <h3>An English language learning website for families</h3>
       </section>
@@ -20,7 +20,7 @@ function HomePage({
         <h1>Learning Games</h1>
         <div className="feature-grid">
           <CreateGameButton 
-            icon={<img src={colearningLogo} alt="Loteria" />}
+            icon={<img src={colearningLogo} alt="Co-learning game" />}
             socket = {socket}
             title = "Co-learning Game"
             subtitle = "A collaborative role play game designed to help bilingual families practice conversations. Players act out simple scripts together while learning vocabulary and pronunciation."
@@ -30,7 +30,7 @@ function HomePage({
           />
 
           <CreateGameButton 
-            icon={<img src={loteriaLogo} alt="Loteria" />}
+            icon={<img src={loteriaLogo} alt="Loteria game" />}
             socket = {socket}
             title = "Loteria"
             subtitle = "A new version of Lotería designed to help Spanish speakers learn English. Players match illustrated cards while practicing vocabulary and pronunciation."

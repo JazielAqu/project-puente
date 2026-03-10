@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: "Nunito", sans-serif;;
+  font-family: "Nunito", sans-serif;
   line-height: 1.5;
   font-weight: 400;
 }
@@ -13,6 +13,11 @@ body {
   margin: 0;
   min-height: 100vh;
   padding: 0;
+}
+
+img {
+  max-width: 100%;
+  display: block;
 }
 
 h1 {
@@ -60,6 +65,15 @@ p{
   position: relative;
   flex-direction: column;
   color: rgb(255,255,255);
+}
+
+.hero-section img {
+  width: auto;
+}
+
+.hero-section h1,
+.hero-section h3 {
+  margin: revert;
 }
 
 .games-container {
@@ -112,7 +126,7 @@ p{
   justify-content: center;
   background: white;
   padding: 3rem;
-  text-align: center
+  text-align: center;
 }
 
 .flip-card-back {
@@ -123,6 +137,16 @@ p{
 
 .flip-card-front {
   box-shadow: 6px 9px 0px 2px rgb(255,191,105);
+}
+
+.game-icon img {
+  width: auto;
+  object-fit: contain;
+}
+
+.flip-card-back h2,
+.flip-card-back p {
+  margin: revert;
 }
 
 .card-buttons {
@@ -1068,6 +1092,11 @@ code {
   line-height: 1.2;
 }
 
+.loteria-cell span p {
+  margin: 0;
+  font-size: inherit;
+}
+
 /* .called intentionally has NO visual change — don't reveal which cards were drawn */
 .loteria-cell.called {
   border-color: rgb(203, 243, 240);
@@ -1272,6 +1301,67 @@ code {
 }
 
 @media (max-width: 900px) {
+  .hero-section {
+    min-height: 100svh;
+    height: auto;
+    text-align: center;
+    padding: 3rem 1.5rem;
+    gap: 1rem;
+  }
+
+  .feature-grid {
+    gap: 1.5rem;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .flip-card {
+    width: min(100%, 36rem);
+    height: auto;
+    min-height: 0;
+  }
+
+  .flip-card-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transform: none !important;
+  }
+
+  .flip-card-front,
+  .flip-card-back {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: 1.75rem;
+    backface-visibility: visible;
+  }
+
+  .flip-card-front {
+    min-height: 14rem;
+    display: none;
+  }
+
+  .flip-card-back {
+    transform: none;
+  }
+
+  .game-icon img,
+  .hero-section img {
+    width: min(18rem, 65vw);
+  }
+
+  .card-buttons {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .start-button,
+  .join-button {
+    min-height: 3.5rem;
+  }
+
   .loteria-header-row {
     flex-direction: column;
   }
@@ -1286,8 +1376,16 @@ code {
     grid-column: auto;
   }
 
+  .loteria-left-rail > .loteria-placeholder-panel {
+    order: 1;
+  }
+
+  .loteria-left-rail > .loteria-current-card {
+    order: 2;
+  }
+
   .loteria-board-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .loteria-card {
@@ -1296,8 +1394,209 @@ code {
 }
 
 @media (max-width: 640px) {
+  .app {
+    padding: 1rem;
+    padding-bottom: 2rem;
+    width: 100%;
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  p {
+    font-size: 1rem;
+  }
+
+  .games-container,
+  .hero-section {
+    padding: 1.25rem;
+    margin-top: 0;
+  }
+
+  .games-container h1,
+  .hero-section h1,
+  .hero-section h3 {
+    margin: 0;
+  }
+
+  .card-buttons,
+  .co-learning-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .start-button,
+  .join-button,
+  .different-lesson-button,
+  .end-session-button,
+  .cancel-button,
+  .lesson-button {
+    width: 100%;
+  }
+
+  .join-game-box {
+    width: 100%;
+    margin: 2rem 0;
+    box-shadow: none;
+  }
+
+  .join-form {
+    width: 100%;
+  }
+
+  .start-lobby-title-text {
+    margin-top: 1rem;
+    width: 100%;
+  }
+
+  .join-game-box,
+  .game-code-box,
+  .players-card {
+    padding: 1.25rem;
+  }
+
+  .lobby-widgets-container,
+  .game-code-box,
+  .players-card {
+    width: 100%;
+  }
+
+  .players-card {
+    min-height: 14rem;
+    height: auto;
+  }
+
+  .players-card-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .players-card ul {
+    gap: 1rem;
+    font-size: 1.125rem;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .game-code-char {
+    font-size: 1.5rem;
+    min-width: 1.1rem;
+    text-underline-offset: 0.25rem;
+  }
+
+  .game-code-chars {
+    flex-wrap: wrap;
+  }
+
+  .lobby-start-button.active,
+  .lobby-start-button.inactive {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  .co-learning-header-row,
+  .lesson-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lesson-card-image {
+    align-self: flex-start;
+  }
+
+  .lesson-button {
+    margin-left: 0;
+    min-height: 3.5rem;
+  }
+
+  .co-learning-header-row {
+    gap: 1rem;
+  }
+
+  .learning-line-panel {
+    min-height: 0;
+  }
+
+  .learning-progress-row {
+    flex-wrap: wrap;
+  }
+
+  .next-button {
+    width: 100%;
+    padding: 0.9rem 1.25rem;
+    min-height: 3.5rem;
+  }
+
+  .finished-game-card,
+  .modal-box,
+  .rules-modal-body {
+    padding: 1.5rem;
+  }
+
+  .modal-box {
+    max-height: min(90vh, 42rem);
+    overflow: auto;
+  }
+
+  .rules-modal-box {
+    width: min(380px, calc(100vw - 2rem));
+  }
+
+  .rules-board-preview {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    width: 100%;
+    max-width: 13rem;
+    aspect-ratio: 1 / 1;
+  }
+
+  .rules-main-text {
+    font-size: 1.75rem;
+  }
+
+  .loteria-panel,
+  .loteria-board-panel,
+  .loteria-actions-panel,
+  .loteria-current-card {
+    padding: 0.85rem;
+  }
+
+  .loteria-board-grid {
+    gap: 0.35rem;
+  }
+
+  .loteria-cell {
+    padding: 0.35rem;
+  }
+
+  .loteria-cell img {
+    max-height: 4rem;
+  }
+
+  .loteria-cell span {
+    font-size: 0.68rem;
+  }
+
   .loteria-declare-button-large {
     min-height: 180px;
     height: auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .flip-card:hover .flip-card-inner {
+    transform: none;
+  }
+
+  .flip-card-back {
+    transform: none;
   }
 }
