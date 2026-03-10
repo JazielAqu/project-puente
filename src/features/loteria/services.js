@@ -114,6 +114,12 @@ function sameBoardLayout(first, second) {
   return true;
 }
 
+function isLegacySharedBoardLayout(boardCardIds, deckCardIds) {
+  if (!Array.isArray(boardCardIds) || !Array.isArray(deckCardIds)) return false;
+  const legacyBoard = deckCardIds.slice(0, BOARD_CELL_COUNT);
+  return sameBoardLayout(boardCardIds, legacyBoard);
+}
+
 function boardCardIdsFromDeck(deckCardIds, userId, existingBoards = []) {
   const baseBoard = deckCardIds.slice(0, BOARD_CELL_COUNT);
   if (baseBoard.length <= 1) return baseBoard;
@@ -171,9 +177,35 @@ function saveGame(roomId, game) {
 
 function ensureUserBoard(game, userId) {
   const playerId = userId || 'guest_local';
-  if (game.boardsByUser[playerId]) return game;
+  const existingBoard = game.boardsByUser[playerId];
+  const deckCardIds = game.deckCardIds || shuffledCardIds();
+
+  if (existingBoard) {
+    // Migrate legacy board shape that mirrored the same first 16 cards for every player.
+    if (!isLegacySharedBoardLayout(existingBoard, deckCardIds)) {
+      return game;
+    }
+
+    const otherBoards = Object.entries(game.boardsByUser || {})
+      .filter(([userKey]) => userKey !== playerId)
+      .map(([, board]) => board);
+    const migratedBoard = boardCardIdsFromDeck(deckCardIds, playerId, otherBoards);
+
+    return {
+      ...game,
+      boardsByUser: {
+        ...game.boardsByUser,
+        [playerId]: migratedBoard,
+      },
+      marksByUser: {
+        ...game.marksByUser,
+        [playerId]: [],
+      },
+    };
+  }
+
   const existingBoards = Object.values(game.boardsByUser || {});
-  const boardCardIds = boardCardIdsFromDeck(game.deckCardIds || shuffledCardIds(), playerId, existingBoards);
+  const boardCardIds = boardCardIdsFromDeck(deckCardIds, playerId, existingBoards);
 
   return {
     ...game,
