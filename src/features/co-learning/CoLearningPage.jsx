@@ -266,7 +266,7 @@ function CoLearningPage({ role, onBackHome }) {
       </section>
       {aloneInLobby && (
           <div className="modal-overlay">
-            <div className="modal-card">
+            <div className="modal-box">
               <h2>Your partner has left :(</h2>
               <p>It looks like the other player has disconnected.</p>
               <button
