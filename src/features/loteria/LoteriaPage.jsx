@@ -8,6 +8,7 @@ import {
   toggleLoteriaAutoDraw,
 } from './services';
 import loteriaLogo from '../../assets/graphics/home-page/loteria_logo.png';
+import CelebrationModal from '../components/CompletionModal'
 
 const START_COUNTDOWN_SECONDS = 8;
 
@@ -37,11 +38,9 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
     if (gameView.status === 'completed' && gameView.winnerUserId) {
       return `Game finished. Winner: ${gameView.winnerUserId}`;
     }
-
     if (gameView.status === 'completed') {
       return 'Game finished. Deck exhausted.';
     }
-
     return `Cards called: ${calledCount}/${deckCount}`;
   }, [calledCount, deckCount, gameView.status, gameView.winnerUserId]);
 
@@ -71,10 +70,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
     };
 
     runInitialSync();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [effectiveRoomId, effectiveUserId, gameView.gameId]);
 
   useEffect(() => {
@@ -82,7 +78,6 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
       setStartCountdown(0);
       return;
     }
-
     setStartCountdown((current) => (current > 0 ? current : START_COUNTDOWN_SECONDS));
   }, [gameView.calledCardIds.length, gameView.status]);
 
@@ -93,9 +88,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
       setStartCountdown((current) => (current <= 1 ? 0 : current - 1));
     }, 1000);
 
-    return () => {
-      window.clearInterval(timerId);
-    };
+    return () => { window.clearInterval(timerId); };
   }, [startCountdown]);
 
   useEffect(() => {
@@ -128,9 +121,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
       }
     }, intervalMs);
 
-    return () => {
-      window.clearInterval(timerId);
-    };
+    return () => { window.clearInterval(timerId); };
   }, [
     isHostController,
     didInitialSync,
@@ -154,9 +145,7 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
           roomId: effectiveRoomId,
           userId: effectiveUserId,
         });
-        if (!stopped) {
-          refreshView();
-        }
+        if (!stopped) refreshView();
       } catch (_error) {
         // Participant sync should not block local play interactions.
       }
@@ -246,23 +235,40 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
     }
   };
 
+  const [showRulesModal, setShowRulesModal] = useState(true);
+  const [showResultModal, setShowResultModal] = useState(false);
+  const isWinner = gameView.winnerUserId === effectiveUserId;
+
+  useEffect(() => {
+    if (gameView.status === 'completed') {
+      setShowResultModal(true);
+    }
+  }, [gameView.status]);
+
   return (
     <main className="app">
       <section className="card loteria-card">
+
+        {/* Header */}
         <div className="loteria-header-row">
           <div>
-            <h1>Loteria</h1>
+            <h1>Lotería</h1>
             <p className="loteria-subtle">
               Room: {effectiveRoomId} | Role: {currentRole} | User: {effectiveUserId}
             </p>
           </div>
-          <button type="button" className="button" onClick={onBackHome}>
+          <button type="button" className="cancel-button" onClick={onBackHome}>
             Back to Home
           </button>
         </div>
 
+        {/* Main Layout */}
         <div className="loteria-layout">
+
+          {/* Left Rail */}
           <section className="loteria-left-rail">
+
+            {/* Current Card */}
             <article className="loteria-panel loteria-current-card">
               <div className="loteria-panel-header">
                 <h2>Current Card</h2>
@@ -280,20 +286,22 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
               )}
             </article>
 
+            {/* How to Win */}
             <article className="loteria-panel loteria-placeholder-panel">
               <div className="loteria-panel-header">
-                <h3>Placeholder</h3>
-                <p className="loteria-subtle">Reserved for the next visual panel.</p>
+                <h3>How to Win</h3>
               </div>
               <div className="loteria-placeholder-box">
-                <img src={loteriaLogo} alt="Loteria placeholder" />
+                <img src={loteriaLogo} alt="Loteria logo" />
               </div>
             </article>
+
           </section>
 
+          {/* Board */}
           <section className="loteria-panel loteria-board-panel">
             <div className="loteria-panel-header">
-              <h2>Your 4x4 Board</h2>
+              <h2>Your 4×4 Board</h2>
               <p className="loteria-subtle">Tap a card when it has been called.</p>
             </div>
             <div className="loteria-board-grid">
@@ -317,19 +325,27 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
             </div>
           </section>
 
+          {/* Actions */}
           <section className="loteria-panel loteria-actions-panel">
             <div className="loteria-panel-header">
               <h2>Actions</h2>
             </div>
 
             <div className="loteria-control-stack">
-              {startCountdown > 0 ? (
-                <p className="loteria-subtle">
-                  {startCountdown} second{startCountdown === 1 ? '' : 's'} before game starts...
-                </p>
-              ) : (
-                <p className="loteria-subtle">Auto draw interval: 4 seconds.</p>
-              )}
+
+              {/* Status box */}
+              <div className="loteria-status-box">
+                <span className="loteria-status-number">
+                  {startCountdown > 0 ? startCountdown : '0'}
+                </span>
+                <span className="loteria-status-label">
+                  {startCountdown > 0
+                    ? `second${startCountdown === 1 ? '' : 's'} before game starts...`
+                    : 'Game in progress...'}
+                </span>
+              </div>
+
+              {/* Pause / Resume Auto Draw */}
               <button
                 type="button"
                 className={`button loteria-auto-toggle ${gameView.autoDrawPaused ? 'paused' : 'running'}`}
@@ -338,6 +354,8 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
               >
                 {gameView.autoDrawPaused ? 'Resume Auto Draw' : 'Pause Auto Draw'}
               </button>
+
+              {/* Call Next Card */}
               <button
                 type="button"
                 className={`button loteria-call-button ${currentRole === 'host' ? 'active' : 'inactive'}`}
@@ -352,21 +370,28 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
                 }
               >
                 {isHostController
-                  ? (
-                    startCountdown > 0
+                  ? (startCountdown > 0
                       ? `Game starts in ${startCountdown}s`
-                      : (gameView.autoDrawPaused ? 'Auto draw is paused' : 'Call Next Card')
-                  )
+                      : (gameView.autoDrawPaused ? 'Auto draw is paused' : 'Call Next Card'))
                   : 'Host controls card calling'}
               </button>
+
+              {/* ¡Lotería! declare win */}
               <button
                 type="button"
-                className={`button loteria-declare-button loteria-declare-button-large ${gameView.canDeclareWin ? 'active' : 'inactive'}`}
+                className={`button loteria-declare-button loteria-declare-button-large ${
+                  gameView.status !== 'active'
+                    ? 'inactive'
+                    : gameView.canDeclareWin
+                      ? 'can-win'
+                      : 'active'
+                }`}
                 onClick={onDeclareWin}
                 disabled={!gameView.canDeclareWin || gameView.status !== 'active' || actionState === 'loading'}
               >
-                Declare Win
+                ¡Lotería!
               </button>
+
             </div>
           </section>
         </div>
@@ -377,6 +402,44 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
           </p>
         )}
       </section>
+
+      {/* Rules Modal */}
+      {showRulesModal && (
+        <div className="modal-overlay">
+          <div className="rules-modal-box">
+            <div className="rules-modal-header">
+              <h2>HOW TO WIN</h2>
+            </div>
+            <div className="rules-modal-body">
+              <div className="rules-board-preview">
+                {Array.from({ length: 16 }, (_, i) => (
+                  <div
+                    key={i}
+                    className={`rules-cell ${i >= 4 && i <= 7 ? 'rules-cell-marked' : ''}`}
+                  />
+                ))}
+              </div>
+              <p className="rules-main-text">4 IN A ROW!</p>
+              <p className="rules-sub-text">VERTICAL OR HORIZONTAL</p>
+              <div className="rules-countdown-badge">
+                {startCountdown > 0 ? startCountdown : '!'}
+              </div>
+            </div>
+            <button className="rules-close-button" onClick={() => setShowRulesModal(false)}>
+              Got it!
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Result Modal */}
+      {showResultModal && (
+        <CelebrationModal
+          title={isWinner ? "Congratulations! You won!" : "You'll get 'em next time!"}
+          onClose={() => setShowResultModal(false)}
+          showConfetti={isWinner}
+        />
+      )}
     </main>
   );
 }
