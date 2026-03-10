@@ -207,14 +207,16 @@ function CoLearningPage({ role, onBackHome }) {
                 )}
               </div>
 
-              <div className="co-learning-actions">
-                <button type="button" className="different-lesson-button" onClick={onChooseAnotherLesson}>
-                  Choose Another Lesson
-                </button>
-                <button type="button" className="end-session-button" onClick={onEndSession}>
-                  End Session
-                </button>
-              </div>
+              {currentRole == 'host' && (
+                <div className="co-learning-actions">
+                  <button type="button" className="different-lesson-button" onClick={onChooseAnotherLesson}>
+                    Choose Another Lesson
+                  </button>
+                  <button type="button" className="end-session-button" onClick={onEndSession}>
+                    End Session
+                  </button>
+                </div>
+              )}
             </section>
           </section>
         )}
