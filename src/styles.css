@@ -300,6 +300,22 @@ code {
   padding: 1rem;
   width: 80rem;
   height: 30rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;  /* ← add */
+}
+
+.players-card ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  font-family: Nunito;
+  font-size: 24px;
+  font-weight: 700;
+  overflow-y: auto;  /* ← add */
+  flex: 1;           /* ← add */
 }
 
 .players-card-header{
@@ -311,17 +327,6 @@ code {
 
 .players-card h2 {
   margin-top: 0;
-}
-
-.players-card ul {
-  margin: 0;
-  padding: 0; 
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  font-family: Nunito;
-  font-size: 24px;
-  font-weight: 700;
 }
 
 .players-card li {
