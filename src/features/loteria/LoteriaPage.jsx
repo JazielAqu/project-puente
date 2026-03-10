@@ -292,7 +292,14 @@ function LoteriaPage({ roomId, role, userId, onBackHome }) {
                 <h3>How to Win</h3>
               </div>
               <div className="loteria-placeholder-box">
-                <img src={loteriaLogo} alt="Loteria logo" />
+              <div className="rules-board-preview">
+                {Array.from({ length: 16 }, (_, i) => (
+                  <div
+                    key={i}
+                    className={`rules-cell ${i >= 4 && i <= 7 ? 'rules-cell-marked' : ''}`}
+                  />
+                ))}
+              </div>
               </div>
             </article>
 
