@@ -1,24 +1,10 @@
-# Puente API Scaffold
+# Legacy Frontend Backend Notes
 
-This is a minimal Express backend scaffold aligned with `../API_CONTRACTS.md`.
+This folder contains an early backend prototype that was used while frontend and API work were being split across repos.
 
-## Purpose
-- Reserve endpoint structure for both teams.
-- Return stable mock JSON while real logic is being implemented.
-- Reduce route conflicts during parallel development.
+The active backend services now live in separate repositories:
 
-## Run Locally
-1. `cd backend`
-2. `npm install`
-3. `npm run dev`
+- `project-api-puente`: Express + Prisma + PostgreSQL REST API.
+- `Puente-Socket-BACKEND`: Socket.IO realtime multiplayer service.
 
-Default port is `4000` (or `PORT` env var).
-
-## Routes Included
-- `GET /`
-- Co-learning namespace: `/api/co-learning/...`
-- Loteria namespace: `/api/loteria/...`
-
-## Notes
-- Current handlers are stubs and do not persist data.
-- Unknown routes return the shared error format from `API_CONTRACTS.md`.
+Keep this folder only as historical planning context. New backend work should happen in the dedicated API or socket backend repositories.

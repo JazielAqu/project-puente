@@ -1,321 +1,156 @@
-# API Contracts (Puente)
+# Puente API Contracts
 
-Last updated: February 28, 2026
+This document summarizes the current frontend-facing API contracts used by Puente. Persistent REST endpoints live in `project-api-puente`; realtime events live in `Puente-Socket-BACKEND`.
 
-This document defines the starter backend API contracts for parallel team development.
-Reference implementation stubs live in `backend/src/routes/`.
+## Service Boundaries
 
-## Goals
-- Keep Co-learning and Loteria APIs independent.
-- Freeze response shapes early so frontend and backend can build in parallel.
-- Keep room for future auth and multiplayer scaling.
+- Frontend: `project-puente`
+- REST API: `project-api-puente`
+- Socket.IO backend: `Puente-Socket-BACKEND`
 
-## Global Conventions
-- Base URL (dev/prod): environment-specific.
-- API prefix: `/api`
-- Feature namespaces:
-  - Co-learning: `/api/co-learning/...`
-  - Loteria: `/api/loteria/...`
+REST handles durable data. Socket.IO handles realtime lobby and session updates.
+
+## Global REST Conventions
+
+- Base URL: environment-specific, usually `VITE_API_URL` in the frontend.
 - Content type: `application/json`
-- Time format: ISO-8601 (`2026-02-28T21:30:00Z`)
-- IDs: string UUIDs
-
-## Common Error Shape
-All non-2xx responses should use:
+- Time format: ISO-8601 strings.
+- Error shape:
 
 ```json
 {
   "error": {
     "code": "RESOURCE_NOT_FOUND",
-    "message": "Lesson session not found.",
+    "message": "A readable error message.",
     "details": {}
   }
 }
 ```
 
-## Health Endpoint
-Used for platform status checks:
+## Health
 
-- `GET /`
-- 200 response:
-
-```json
-{
-  "message": "welcome to (new) puente api!"
-}
+```text
+GET /health
+GET /api/hello
 ```
 
----
+## Co-Learning REST API
 
-## Co-learning Contracts
-Owner: Co-learning team
+### List lessons
 
-### 1) Create Lesson Session
-- `POST /api/co-learning/sessions`
-- Request:
-
-```json
-{
-  "language": "es",
-  "topic": "Introductions",
-  "difficulty": "beginner"
-}
+```text
+GET /api/co-learning/lessons
 ```
 
-- 201 response:
+Response:
 
 ```json
 {
-  "sessionId": "cl_123",
-  "language": "es",
-  "topic": "Introductions",
-  "difficulty": "beginner",
-  "status": "waiting",
-  "createdAt": "2026-02-28T21:30:00Z"
-}
-```
-
-### 2) Get Lesson Session
-- `GET /api/co-learning/sessions/:sessionId`
-- 200 response:
-
-```json
-{
-  "sessionId": "cl_123",
-  "language": "es",
-  "topic": "Introductions",
-  "difficulty": "beginner",
-  "status": "active",
-  "participants": [
+  "lessons": [
     {
-      "userId": "u_1",
-      "displayName": "Alex"
-    },
-    {
-      "userId": "u_2",
-      "displayName": "Gaelle"
+      "id": 102,
+      "lessonId": 102,
+      "name": "Ordering Food",
+      "title": "Ordering Food",
+      "difficulty": "Beginner",
+      "time": "10 min",
+      "estimatedMinutes": 10,
+      "topic": "Ordering Food"
     }
-  ],
-  "updatedAt": "2026-02-28T21:36:00Z"
+  ]
 }
 ```
 
-### 3) Submit Lesson Turn
-- `POST /api/co-learning/sessions/:sessionId/turns`
-- Request:
+### Fetch a lesson script
+
+```text
+GET /api/co-learning/lessons/:lessonId/script
+```
+
+Response:
 
 ```json
 {
-  "userId": "u_1",
-  "inputText": "Hola, me llamo Alex.",
-  "inputLanguage": "es"
+  "lessonId": 102,
+  "title": "Ordering Food",
+  "description": "Practice simple restaurant ordering phrases.",
+  "lines": [
+    {
+      "lineId": "...",
+      "lineNumber": 1,
+      "speaker": "Server",
+      "text": "Hi, what would you like to order?",
+      "translation": "Hola, que te gustaria pedir?",
+      "pronunciationHint": null
+    }
+  ]
 }
 ```
 
-- 201 response:
+### Session endpoints
 
-```json
-{
-  "turnId": "turn_88",
-  "sessionId": "cl_123",
-  "feedback": {
-    "score": 0.92,
-    "notes": [
-      "Good sentence structure."
-    ]
-  },
-  "createdAt": "2026-02-28T21:37:00Z"
-}
+```text
+POST /api/co-learning/sessions
+GET  /api/co-learning/sessions/:sessionId
+POST /api/co-learning/sessions/:sessionId/join
+POST /api/co-learning/sessions/join
+GET  /api/co-learning/sessions/:sessionId/script
 ```
 
-### 4) Complete Lesson Session
-- `POST /api/co-learning/sessions/:sessionId/complete`
-- Request:
+Co-learning sessions are capped at two participants for the MVP.
 
-```json
-{
-  "completedBy": "u_1"
-}
+## Loteria REST API
+
+### Cards
+
+```text
+GET /api/loteria/cards
 ```
 
-- 200 response:
+Returns active card catalog metadata used by the Loteria UI.
 
-```json
-{
-  "sessionId": "cl_123",
-  "status": "completed",
-  "completedAt": "2026-02-28T21:45:00Z"
-}
+### Lobbies
+
+```text
+POST /api/loteria/lobbies
+GET  /api/loteria/lobbies/:lobbyId
+POST /api/loteria/lobbies/:lobbyId/join
+POST /api/loteria/lobbies/:lobbyId/start
 ```
 
-### Co-learning Initial Data Entities
-- `co_learning_sessions`
-- `co_learning_participants`
-- `co_learning_turns`
-- `co_learning_feedback`
+### Game state
 
----
-
-## Loteria Contracts
-Owner: Loteria team
-
-### 1) Create Match Lobby
-- `POST /api/loteria/lobbies`
-- Request:
-
-```json
-{
-  "hostUserId": "u_9",
-  "maxPlayers": 4
-}
+```text
+GET  /api/loteria/games/:gameId/calls
+POST /api/loteria/games/:gameId/call-card
+POST /api/loteria/games/:gameId/marks
+POST /api/loteria/games/:gameId/declare-win
 ```
 
-- 201 response:
+The backend treats card calls as canonical. The host submits card calls in draw order, and clients sync from the backend call list.
 
-```json
-{
-  "lobbyId": "lot_400",
-  "hostUserId": "u_9",
-  "status": "waiting",
-  "maxPlayers": 4,
-  "createdAt": "2026-02-28T21:30:00Z"
-}
+## Socket.IO Events
+
+### Lobby flow
+
+```text
+reqCreate
+create
+reqJoin
+roomUpdate
+roomJoinError
+exitRoom
+startGame
 ```
 
-### 2) Join Lobby
-- `POST /api/loteria/lobbies/:lobbyId/join`
-- Request:
+### Co-learning flow
 
-```json
-{
-  "userId": "u_10",
-  "displayName": "Elizabeth"
-}
+```text
+setLesson
+sessionUpdate
+nextLine
+finishLesson
+endLesson
 ```
 
-- 200 response:
-
-```json
-{
-  "lobbyId": "lot_400",
-  "playerCount": 2,
-  "status": "waiting"
-}
-```
-
-### 3) Start Game
-- `POST /api/loteria/lobbies/:lobbyId/start`
-- Request:
-
-```json
-{
-  "requestedBy": "u_9"
-}
-```
-
-- 200 response:
-
-```json
-{
-  "gameId": "game_55",
-  "lobbyId": "lot_400",
-  "status": "active",
-  "startedAt": "2026-02-28T21:35:00Z"
-}
-```
-
-### 4) Call Next Card
-- `POST /api/loteria/games/:gameId/call-card`
-- Request:
-
-```json
-{
-  "userId": "u_9",
-  "cardId": "card_17",
-  "drawIndex": 5
-}
-```
-
-- 200 response:
-
-```json
-{
-  "gameId": "game_55",
-  "calledBy": "u_9",
-  "cardId": "card_17",
-  "drawIndex": 5,
-  "accepted": true,
-  "updatedAt": "2026-02-28T21:37:00Z"
-}
-```
-
-### 5) Mark Card Cell
-- `POST /api/loteria/games/:gameId/marks`
-- Request:
-
-```json
-{
-  "userId": "u_10",
-  "cardId": "card_17",
-  "cellIndex": 12,
-  "calledCard": "la_sirena"
-}
-```
-
-- 200 response:
-
-```json
-{
-  "gameId": "game_55",
-  "accepted": true,
-  "updatedAt": "2026-02-28T21:38:00Z"
-}
-```
-
-### 6) Declare Win
-- `POST /api/loteria/games/:gameId/declare-win`
-- Request:
-
-```json
-{
-  "userId": "u_10"
-}
-```
-
-- 200 response:
-
-```json
-{
-  "gameId": "game_55",
-  "winnerUserId": "u_10",
-  "status": "completed",
-  "completedAt": "2026-02-28T21:40:00Z"
-}
-```
-
-### Loteria Initial Data Entities
-- `loteria_lobbies`
-- `loteria_players`
-- `loteria_games`
-- `loteria_cards`
-- `loteria_marks`
-
----
-
-## Versioning and Change Rules
-- Backward-compatible changes:
-  - add optional fields
-  - add new endpoints
-- Breaking changes:
-  - rename/remove fields
-  - change required fields
-  - change endpoint semantics
-- For breaking changes, create `/api/v2/...` routes or add a migration plan in this file before implementation.
-
-## Frontend Integration Notes
-- Current frontend status check can use:
-  - `VITE_API_URL=https://puenteapi.onrender.com`
-  - `VITE_API_STATUS_PATH=/`
-- Feature teams should call their own namespace services:
-  - Loteria frontend -> `/api/loteria/...`
-  - Co-learning frontend -> `/api/co-learning/...`
+The socket backend broadcasts room and co-learning session updates to every connected client in the room.

@@ -1,79 +1,132 @@
 # Puente
 
 ![Team Photo](assets/team_image.jpeg)
-[*how?*](https://help.github.com/articles/about-readmes/#relative-links-and-image-paths-in-readme-files)
 
-TODO: short project description, some sample screenshots or mockups
-Puente is currently scoped to two core experiences:
-- Co-learning language lessons
-- Loteria multiplayer game
+Puente is a multiplayer language-learning web app built around two shared experiences:
 
-This repo contains a frontend scaffold that lets both feature teams build independently.
-API contracts for parallel backend/frontend work live in `API_CONTRACTS.md`.
+- Co-learning lessons where two players take turns practicing scripted dialogue.
+- Loteria gameplay where players join a shared room, receive individual boards, and follow synchronized card calls.
+
+This repository contains the React frontend for Puente. The app talks to a separate REST API for persistent data and a Socket.IO service for realtime lobby and game updates.
 
 ## Architecture
 
-TODO:  descriptions of code organization and tools and libraries used
-Code organization (planned):
-- Frontend (`project-client`): React UI with multiple views and routing.
-- Backend (`project-api`): REST API server and database access layer.
-- Shared workflow: feature branches + pull requests for all changes.
-- API: REST between client and server
+Puente is split across three deployable services:
 
-Frontend components/views (planned):
-- App (home)
-- Pre-lobby view 
-    - Input code / name
-    - In lobby before game starts
-    - host view with start button
+- `project-puente`: React + Vite frontend for home, lobby, co-learning, and Loteria screens.
+- `project-api-puente`: Express + Prisma + PostgreSQL API for persistent co-learning scripts, sessions, Loteria card catalog data, lobbies, games, deck calls, and board records.
+- `Puente-Socket-BACKEND`: Socket.IO realtime service for multiplayer room events, lobby updates, and co-learning session synchronization.
 
-- Roleplay Component
-    - Role-selection
-    - LineComponent
-    - Nav buttons
+The frontend uses REST calls for durable state and Socket.IO events for realtime state:
 
-- Loteria Component
-    - Board Component
-    - Deck Component
-    - Click interactions
-    - Call Loteria button (and validation)
-    - Win/lose screen
+- REST API: lesson lists, scripts, Loteria card catalog, lobby start flow, card-call persistence, and win/mark compatibility endpoints.
+- Socket.IO: room creation, joining, player updates, game start broadcasts, and co-learning turn/session updates.
+- Local UI state: Zustand store, route state, and local fallback data for development resilience.
 
-Planned libraries/tools:
-- React + Vite
+## Tech Stack
 
-## Setup
-TODO: how to get the project dev environment up and running, npm install etc
-Initial setup:
-1. `npm install`
-2. `npm run dev`
-3. Start backend: `npm run dev` (in API repo)
+- React 18
+- Vite
+- Socket.IO client
+- Zustand with Immer middleware
+- Font Awesome icons
+- CSS
+- Render deployment targets for frontend, REST API, socket backend, and PostgreSQL
 
-Planned full setup (once client/api scaffolding is committed):
-1. Clone `project-client` and `project-api`.
-2. Install dependencies in each repo.
-3. Configure environment variables (`.env`) for API + database.
-4. Run backend and frontend in separate terminals.
+## Features
+
+- Game selection home screen for Co-learning and Loteria.
+- Shared room-code lobby flow for hosts and joining players.
+- Co-learning lesson picker backed by API script metadata.
+- Turn-based co-learning practice with shared Socket.IO session state.
+- Loteria board UI with per-player randomized board layouts.
+- Backend-backed Loteria card calls so all players stay in sync.
+- Start countdown before Loteria card draw begins.
+- Render/local environment configuration through Vite environment variables.
+
+## Local Setup
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a local `.env` from `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Typical local values:
+
+```bash
+VITE_API_URL=http://localhost:4000
+VITE_API_STATUS_PATH=/api/hello
+VITE_LOTERIA_BACKEND_AUTH=true
+VITE_AUTO_LOCAL_JOIN_FALLBACK=false
+```
+
+Run the frontend:
+
+```bash
+npm run dev
+```
+
+The frontend expects the API service and socket service to be running separately.
+
+## Related Services
+
+Run the REST API:
+
+```bash
+cd ../project-api-puente
+npm install
+npm run dev
+```
+
+Run the socket backend:
+
+```bash
+cd ../Puente-Socket-BACKEND
+npm install
+npm run dev
+```
+
+## Useful Scripts
+
+```bash
+npm run dev
+npm run build
+npm run preview
+```
 
 ## Deployment
-TODO: how to deploy the project
-Planned deployment:
-- Frontend: Render static site (or Vercel).
-- Backend API: Render web service.
-- Database: Render Postgres (or Supabase/Neon).
 
-## Team Workflow
-- Every new feature/change starts with a plan in `plan/`.
-- Work happens in feature branches (no direct pushes to `main`).
-- Every feature/change is merged through a pull request.
+The deployed app uses:
+
+- Frontend static site on Render.
+- REST API web service on Render.
+- Socket.IO web service on Render.
+- PostgreSQL database on Render.
+
+Production environment values should point `VITE_API_URL` at the deployed API and the socket client at the deployed Socket.IO service.
+
+## Project Notes
+
+Co-learning does not use browser speech recognition. The current learning loop is a turn-based dialogue practice flow where each player reads the assigned line and advances the shared session.
+
+Loteria uses the backend as the source of truth for card draw order to keep host and joiner clients synchronized.
 
 ## Authors
+
 - Alex Cruz-Valencia
 - Gaelle Valmir
 - Elizabeth Dalton
 - Jaziel Aquino
 
 ## Acknowledgments
-- Magic Patterns was used for UX/UI Mockups
-- Figma make was used for Figma mockups
-    - Link to mockups for project on Figma: [https://www.figma.com/design/11KKqoAOL9TjGhedlZg8Yb/Puente-Assignment--3?node-id=0-1&t=63ZWWGlSCp4hFxCW-1](https://www.figma.com/design/11KKqoAOL9TjGhedlZg8Yb/Puente-Assignment--3?node-id=0-1&t=63ZWWGlSCp4hFxCW-1)
+
+- Magic Patterns was used for UX/UI mockups.
+- Figma Make was used for Figma mockups.
+- Figma mockups: [Puente Assignment 3](https://www.figma.com/design/11KKqoAOL9TjGhedlZg8Yb/Puente-Assignment--3?node-id=0-1&t=63ZWWGlSCp4hFxCW-1)
